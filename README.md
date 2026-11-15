@@ -28,8 +28,15 @@ An international-first website development and redevelopment studio website.
 - `lib/international.ts` — locale-aware formatting and text-direction utilities
 - `.github/workflows/ci.yml` — automated lint, typecheck, and production-build checks
 
-## Project inquiry prototype
-The multi-step project form generates a structured Markdown brief in the visitor's browser, with copy and download actions. **It does not currently transmit or persist submissions.** Do not use it as a live lead-capture system until a secure submission endpoint, storage policy, privacy notice, and notification workflow have been implemented and tested. The contact page states this limitation explicitly.
+## Project inquiry form
+The eight-step form generates a structured Markdown brief and can submit it to the configured inbox through a server-side Resend API route. It sends the brief as plain text and uses the submitter's email as the reply-to address. It does not intentionally persist submissions in the application database.
+
+Configure these server-only variables in your deployment environment:
+- `CONTACT_TO_EMAIL` — currently intended to be `loocaslee8@gmail.com`
+- `CONTACT_FROM_EMAIL` — a sender address on a domain verified with Resend
+- `RESEND_API_KEY` — a Resend API key
+
+The values belong in the hosting provider's encrypted environment settings or local `.env.local`, never in client-side code or Git. The example sender is a placeholder and will not work until replaced with a verified sender. The route includes input validation, a same-origin check, a request-size limit, and a honeypot field. These are baseline controls, not a complete anti-abuse solution: add durable rate limiting/abuse monitoring and test the live endpoint before advertising the form as operational. Publish an appropriate privacy notice and data-retention policy before collecting real client information.
 
 ## International readiness
 The public site is currently English-only. `lib/international.ts` establishes a small foundation for locale-aware number, currency, and date formatting, plus text direction detection for right-to-left language codes. It does not add locale routing or translations. Add a locale only after its copy, metadata, form validation, and layout have been reviewed by a fluent speaker and tested. Phone and address fields still need purpose-built international handling before being collected for live submissions.
@@ -45,8 +52,8 @@ Keep `main` stable. Create focused branches such as `feature/project-form` or `f
 
 ## Before launch
 - Confirm brand and domain clearance; availability and trademark status have not been verified.
-- Choose a destination inbox or CRM for project inquiries.
-- Implement and test secure server-side submission, data retention, privacy notice, and notification workflow.
+- Verify a sender domain with Resend, add the API key and sender address to deployment secrets, and test successful delivery to the configured Gmail inbox.
+- Add durable rate limiting/abuse monitoring, publish the privacy notice and data-retention policy, and test error handling before launch.
 - Add privacy, terms, and cookie disclosures appropriate to the markets served.
 - Configure the verified production origin, social images, and deployment.
 - Test keyboard navigation, screen readers, contrast, mobile breakpoints, and production performance.

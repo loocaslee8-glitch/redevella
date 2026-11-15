@@ -33,10 +33,10 @@ The eight-step form generates a structured Markdown brief and can submit it to t
 
 Configure these server-only variables in your deployment environment:
 - `CONTACT_TO_EMAIL` — currently intended to be `loocaslee8@gmail.com`
-- `CONTACT_FROM_EMAIL` — a sender address on a domain verified with Resend
+- `CONTACT_FROM_EMAIL` — use `Redevella <onboarding@resend.dev>` for testing to the Resend account owner inbox; sending to other recipients requires a domain you control and have verified with Resend
 - `RESEND_API_KEY` — a Resend API key
 
-The values belong in the hosting provider's encrypted environment settings or local `.env.local`, never in client-side code or Git. The example sender is a placeholder and will not work until replaced with a verified sender. The route includes input validation, a same-origin check, a request-size limit, and a honeypot field. These are baseline controls, not a complete anti-abuse solution: add durable rate limiting/abuse monitoring and test the live endpoint before advertising the form as operational. Publish an appropriate privacy notice and data-retention policy before collecting real client information.
+The values belong in the hosting provider's encrypted environment settings or local `.env.local`, never in client-side code or Git. For the current no-domain setup, `onboarding@resend.dev` is a test sender and can deliver only to the email address associated with your Resend account. That is suitable for testing inquiries to the Redevella inbox, but not for sending email to arbitrary recipients. To send from a Redevella-branded address or to other recipients, verify a domain you control in Resend and use an address on that domain. The route includes server-side validation, same-origin checks, a request-size limit, a consent check, and a honeypot. These are baseline controls, not a complete anti-abuse solution; add durable rate limiting before actively promoting the form. A basic privacy notice is available at `/privacy`; review it for the jurisdictions where you operate.
 
 ## International readiness
 The public site is currently English-only. `lib/international.ts` establishes a small foundation for locale-aware number, currency, and date formatting, plus text direction detection for right-to-left language codes. It does not add locale routing or translations. Add a locale only after its copy, metadata, form validation, and layout have been reviewed by a fluent speaker and tested. Phone and address fields still need purpose-built international handling before being collected for live submissions.

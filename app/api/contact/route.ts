@@ -83,15 +83,15 @@ export async function POST(request: NextRequest) {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
-        Authorization: \`Bearer \${apiKey}\`,
+        Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
         from: sender,
         to: [recipient],
         reply_to: email,
-        subject: \`New Redevella project inquiry — \${company.replace(/[\r\n]/g, " ")}\`,
-        text: \`New project inquiry from \${company}\nContact: \${contact || "Not provided"}\nReply to: \${email}\n\n--- Project brief ---\n\n\${brief}\`,
+        subject: `New Redevella project inquiry — ${company.replace(/[\r\n]/g, " ")}`,
+        text: `New project inquiry from ${company}\nContact: ${contact || "Not provided"}\nReply to: ${email}\n\n--- Project brief ---\n\n${brief}`,
       }),
       cache: "no-store",
     });

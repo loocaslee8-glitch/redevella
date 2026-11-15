@@ -11,3 +11,7 @@
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .skip-link{position:absolute;top:8px;left:8px;z-index:1000;padding:12px 16px;background:var(--ink);color:white;transform:translateY(-160%);transition:transform .15s}
 .skip-link:focus{transform:translateY(0)}
+
+/* Inquiry form feedback and non-interactive spam trap */
+.honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.form-error{margin:16px 0;color:#a33b2d;font-size:.92rem}

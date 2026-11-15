@@ -4,13 +4,12 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_BODY_BYTES = 32_000;
-const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
   const host = request.headers.get("host");
 
-  // Browsers send Origin for this same-origin form POST. Reject malformed or cross-site origins.
   if (origin && host) {
     try {
       if (new URL(origin).host.toLowerCase() !== host.toLowerCase()) {
@@ -54,7 +53,6 @@ export async function POST(request: NextRequest) {
   const brief = typeof data.brief === "string" ? data.brief.trim() : "";
   const honeypot = typeof data.website === "string" ? data.website.trim() : "";
 
-  // Quietly accept bot-filled honeypot submissions without sending mail.
   if (honeypot) return NextResponse.json({ ok: true });
 
   if (!company || company.length > 160) {
@@ -85,21 +83,20 @@ export async function POST(request: NextRequest) {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: \`Bearer \${apiKey}\`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
         from: sender,
         to: [recipient],
         reply_to: email,
-        subject: `New Redevella project inquiry — ${company.replace(/[\\r\\n]/g, " ")}`,
-        text: `New project inquiry from ${company}\\nContact: ${contact || "Not provided"}\\nReply to: ${email}\\n\\n--- Project brief ---\\n\\n${brief}`,
+        subject: \`New Redevella project inquiry — \${company.replace(/[\r\n]/g, " ")}\`,
+        text: \`New project inquiry from \${company}\nContact: \${contact || "Not provided"}\nReply to: \${email}\n\n--- Project brief ---\n\n\${brief}\`,
       }),
       cache: "no-store",
     });
 
     if (!response.ok) {
-      // Do not expose provider response bodies or credentials to the browser.
       return NextResponse.json(
         { error: "We couldn't send your inquiry right now. Please try again later." },
         { status: 502 },

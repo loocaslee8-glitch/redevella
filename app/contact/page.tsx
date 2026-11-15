@@ -15,8 +15,8 @@ export default function Contact() {
       <div className="contact-panel">
         <span className="eyebrow">PROJECT INQUIRIES</span>
         <p>
-          The project form creates a structured brief that you can review,
-          copy, and download. It does not send an inquiry to Redevella yet.
+          Use the project form to send a structured inquiry directly to Redevella.
+          You can review your answers before submitting.
         </p>
         <Link className="button button-dark" href="/start">
           Start a project inquiry <ArrowUpRight size={16} aria-hidden="true" />

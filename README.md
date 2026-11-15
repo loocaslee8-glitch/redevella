@@ -29,14 +29,14 @@ An international-first website development and redevelopment studio website.
 - `.github/workflows/ci.yml` — automated lint, typecheck, and production-build checks
 
 ## Project inquiry form
-The eight-step form generates a structured Markdown brief and can submit it to the configured inbox through a server-side Resend API route. It sends the brief as plain text and uses the submitter's email as the reply-to address. It does not intentionally persist submissions in the application database.
+The eight-step form sends a structured project brief to the configured Redevella inbox through a server-side Resend API route. It uses the visitor's email as the reply-to address. The website does not save inquiry submissions to its own application database.
 
-Configure these server-only variables in your deployment environment:
-- `CONTACT_TO_EMAIL` — currently intended to be `loocaslee8@gmail.com`
-- `CONTACT_FROM_EMAIL` — use `Redevella <onboarding@resend.dev>` for testing to the Resend account owner inbox; sending to other recipients requires a domain you control and have verified with Resend
-- `RESEND_API_KEY` — a Resend API key
+Configure these server-only variables in Netlify (or .env.local for local development):
+- CONTACT_TO_EMAIL — loocaslee8@gmail.com
+- CONTACT_FROM_EMAIL — Redevella <onboarding@resend.dev> for self-testing
+- RESEND_API_KEY — a Resend API key
 
-The values belong in the hosting provider's encrypted environment settings or local `.env.local`, never in client-side code or Git. For the current no-domain setup, `onboarding@resend.dev` is a test sender and can deliver only to the email address associated with your Resend account. That is suitable for testing inquiries to the Redevella inbox, but not for sending email to arbitrary recipients. To send from a Redevella-branded address or to other recipients, verify a domain you control in Resend and use an address on that domain. The route includes server-side validation, same-origin checks, a request-size limit, a consent check, and a honeypot. These are baseline controls, not a complete anti-abuse solution; add durable rate limiting before actively promoting the form. A basic privacy notice is available at `/privacy`; review it for the jurisdictions where you operate.
+Keep all three values server-side; never use a NEXT_PUBLIC_ prefix or commit the API key. Resend's onboarding@resend.dev sender is for testing and can deliver only to the email address associated with your Resend account. That is suitable for checking that inquiries reach the Redevella inbox. Sending from a Redevella-branded address or delivering to other recipients requires a domain you control and have verified with Resend. The route includes server-side validation, same-origin checks, a request-size limit, explicit consent validation, and a honeypot. These are baseline controls, not a complete anti-abuse solution; add durable rate limiting before actively promoting the form. A basic privacy notice is available at /privacy; review it for the jurisdictions where you operate.
 
 ## International readiness
 The public site is currently English-only. `lib/international.ts` establishes a small foundation for locale-aware number, currency, and date formatting, plus text direction detection for right-to-left language codes. It does not add locale routing or translations. Add a locale only after its copy, metadata, form validation, and layout have been reviewed by a fluent speaker and tested. Phone and address fields still need purpose-built international handling before being collected for live submissions.
@@ -52,9 +52,9 @@ Keep `main` stable. Create focused branches such as `feature/project-form` or `f
 
 ## Before launch
 - Confirm brand and domain clearance; availability and trademark status have not been verified.
-- Verify a sender domain with Resend, add the API key and sender address to deployment secrets, and test successful delivery to the configured Gmail inbox.
-- Add durable rate limiting/abuse monitoring, publish the privacy notice and data-retention policy, and test error handling before launch.
-- Add privacy, terms, and cookie disclosures appropriate to the markets served.
+- Test inquiry delivery to the Resend account-owner inbox using the Resend test sender.
+- Before sending from a Redevella-branded address or to other recipients, verify a domain you control with Resend and update the sender address.
+- Add durable rate limiting/abuse monitoring and review privacy, terms, and cookie disclosures for applicable markets before actively promoting the form.
 - Configure the verified production origin, social images, and deployment.
 - Test keyboard navigation, screen readers, contrast, mobile breakpoints, and production performance.
 - Run the GitHub Actions checks and review their results before merging.

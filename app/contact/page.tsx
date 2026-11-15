@@ -19,7 +19,7 @@ export default function Contact() {
           copy, and download. It does not send an inquiry to Redevella yet.
         </p>
         <Link className="button button-dark" href="/start">
-          Create a project brief <ArrowUpRight size={16} aria-hidden="true" />
+          Start a project inquiry <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </div>
     </div>

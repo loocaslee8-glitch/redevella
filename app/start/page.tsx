@@ -40,7 +40,7 @@ export default function StartProject(){
   "Prepared from the information shared with Redevella.",
   "",
   ...briefSections.flatMap(section=>[t(section.title).toUpperCase(),...section.items.map(([label,value])=>`${t(label)}: ${value}`),""])
- ].join("\n").trim(),[briefSections,data.company]);
+ ].join("\n").trim(),[briefSections,data.company,t]);
  const submitInquiry = async () => {
   setSending(true);
   setSendError("");

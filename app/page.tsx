@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {ArrowRight,BookOpen,BriefcaseBusiness,ClipboardList,Globe2,PanelsTopLeft} from "lucide-react";
+import {ArrowRight,BookOpen,ClipboardList,Globe2,PanelsTopLeft} from "lucide-react";
 import {useLocale} from "@/components/language-provider";
 
 export default function Home(){

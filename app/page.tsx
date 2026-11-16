@@ -1,9 +1,42 @@
 "use client";
 import Link from "next/link";
-import {ArrowUpRight,ArrowRight,MoveUpRight,Check} from "lucide-react";
+import {ArrowRight,BookOpen,BriefcaseBusiness,ClipboardList,Globe2,PanelsTopLeft} from "lucide-react";
 import {useLocale} from "@/components/language-provider";
+
 export default function Home(){
  const {t}=useLocale();
- const services=[["01","Website redevelopment","A clearer, more capable version of the website you already have."],["02","New website development","A considered digital home for a business ready to grow."],["03","Performance & refinement","Practical improvements to speed, usability, and the details that matter."],["04","Ongoing care","Reliable support to keep your website current after launch."]];
- return <><section className="hero section-shell"><div className="hero-kicker"><span className="kicker-line"/>{t("INDEPENDENT DIGITAL DEVELOPMENT STUDIO")} <span className="kicker-location">{t("WORKING WORLDWIDE")}</span></div><h1>{t("Make your website work harder.")}</h1><div className="hero-bottom"><p className="hero-copy">{t("We design and develop thoughtful websites that help businesses communicate clearly, earn trust, and move forward.")}</p><div className="hero-actions"><Link className="button button-dark" href="/start">{t("Tell us about your project")} <ArrowUpRight size={16}/></Link><Link className="text-link" href="/services">{t("Explore what we do")} <ArrowRight size={15}/></Link></div></div><div className="hero-art"><div className="art-panel art-one"><span>CLARITY</span><div className="art-circle"/></div><div className="art-panel art-two"><span>FORM / FUNCTION</span><div className="art-arch"/></div><div className="art-panel art-three"><span>BUILT TO MOVE</span><div className="art-lines"/></div><div className="art-caption">{t("A considered approach to the digital details.")}</div></div></section><section className="intro-band"><div className="section-shell intro-grid"><span className="eyebrow">{t("01 / THE IDEA")}</span><p>{t("A website should do more than exist. It should make the right impression, make the next step obvious, and make it easier for the right people to choose your business.")}</p><span className="intro-aside">{t("GOOD DIGITAL WORK STARTS WITH GOOD QUESTIONS.")}</span></div></section><section className="section-shell services-section"><div className="section-heading"><div><span className="eyebrow">{t("02 / WHAT WE DO")}</span><h2>{t("Built around what matters.")}</h2></div><p>{t("From a complete rethink to a focused improvement, we bring design, development, and practical thinking together.")}</p></div><div className="service-list">{services.map(([n,title,desc])=><Link href="/services" className="service-row" key={n}><span className="service-number">{n}</span><span className="service-title">{t(title)}</span><span className="service-desc">{t(desc)}</span><MoveUpRight className="service-arrow" size={19}/></Link>)}</div><Link href="/services" className="underlined-link">{t("All services")} <ArrowUpRight size={15}/></Link></section><section className="dark-section"><div className="section-shell process-preview"><div><span className="eyebrow eyebrow-light">{t("03 / A BETTER PROCESS")}</span><h2>{t("Clear thinking. Careful making.")}</h2></div><div className="process-right"><p>{t("Good work is a collaboration. We start by understanding your business, shape a clear direction, then build and refine with purpose.")}</p><ol className="mini-steps">{["Understand the brief","Shape the direction","Design & develop","Refine & launch"].map((s,i)=><li key={s}><span>0{i+1}</span>{t(s)}</li>)}</ol><Link href="/process" className="button button-light">{t("How we work")} <ArrowUpRight size={16}/></Link></div></div></section><section className="section-shell principles-section"><div><span className="eyebrow">{t("04 / OUR PRINCIPLES")}</span><h2>{t("Less noise. More intention.")}</h2></div><div className="principles-list">{["Design with a reason, not for decoration.","Clear communication at every stage.","Responsive experiences, wherever people are.","Honest scope, practical technology, no inflated promises."].map(s=><p key={s}><Check size={16}/>{t(s)}</p>)}</div></section><section className="closing-cta"><div className="section-shell closing-inner"><span className="eyebrow">{t("HAVE SOMETHING IN MIND?")}</span><h2>{t("Let's make your next website count.")}</h2><Link className="button button-dark" href="/start">{t("Start a conversation")} <ArrowUpRight size={16}/></Link></div></section></>;
+ const cards=[
+  {number:"01",icon:BookOpen,title:t("Explore our services"),description:t("Understand what your website needs and how we can help."),action:t("View services"),href:"/services"},
+  {number:"02",icon:ClipboardList,title:t("Start a project"),description:t("Share a few details and receive a clear project brief."),action:t("Start your inquiry"),href:"/start",featured:true},
+  {number:"03",icon:PanelsTopLeft,title:t("View selected work"),description:t("See our approach to thoughtful website development."),action:t("Explore our work"),href:"/work"}
+ ];
+ return <div className="portal-home">
+  <section className="portal-welcome">
+   <div className="portal-welcome-inner">
+    <div className="portal-eyebrow"><Globe2 size={15}/>{t("INTERNATIONAL WEBSITE STUDIO")}</div>
+    <h1>{t("A better website begins with a clear next step.")}</h1>
+    <p>{t("We help businesses create, improve, and manage clear, effective websites for customers around the world.")}</p>
+   </div>
+  </section>
+  <section className="portal-actions section-shell" aria-label={t("Choose a starting point")}>
+   <div className="portal-section-heading"><span>{t("HOW CAN WE HELP?")}</span><span>{t("CHOOSE A STARTING POINT")}</span></div>
+   <div className="portal-card-grid">
+    {cards.map(({number,icon:Icon,title,description,action,href,featured})=><article className={`portal-card ${featured?"portal-card-featured":""}`} key={number}>
+      <div className="portal-card-top"><span className="portal-card-icon"><Icon size={25} strokeWidth={1.7}/></span><span className="portal-card-number">{number}</span></div>
+      <h2>{title}</h2><p>{description}</p>
+      <Link href={href} className="portal-card-action">{action}<ArrowRight size={16}/></Link>
+    </article>)}
+   </div>
+  </section>
+  <section className="portal-process">
+   <div className="section-shell portal-process-inner">
+    <div><span className="portal-small-label">{t("A STRAIGHTFORWARD PROCESS")}</span><h2>{t("Clear from the first conversation to launch.")}</h2></div>
+    <Link href="/process" className="portal-secondary-link">{t("See how we work")}<ArrowRight size={16}/></Link>
+   </div>
+  </section>
+  <section className="portal-bottom section-shell">
+   <div><span className="portal-small-label">{t("INDEPENDENT. INTERNATIONAL. PRACTICAL.")}</span><p>{t("Thoughtful website development for businesses ready to move forward.")}</p></div>
+   <Link href="/contact" className="portal-secondary-link">{t("Contact Redevella")}<ArrowRight size={16}/></Link>
+  </section>
+ </div>;
 }

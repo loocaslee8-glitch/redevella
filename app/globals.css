@@ -68,3 +68,6 @@ body { background: #fff; color: var(--ink); }
   .hero h1 { letter-spacing: -1.8px; }
   .page-title { letter-spacing: -1.6px; }
 }
+
+/* Language selection and right-to-left support */
+.language-control{display:inline-flex;align-items:center;gap:7px;color:#40566d;font-size:12px;white-space:nowrap}.language-control select{max-width:132px;min-height:34px;padding:5px 8px;border:1px solid #aebdcb;border-radius:2px;background:#fff;color:#173451;font:inherit;cursor:pointer}.mobile-nav .language-control{padding:10px 0}html[dir="rtl"] body{text-align:right}html[dir="rtl"] .nav-wrap,html[dir="rtl"] .footer-top,html[dir="rtl"] .footer-bottom{direction:rtl}html[dir="rtl"] .desktop-nav{direction:rtl}@media(max-width:760px){.nav-wrap>.language-control{margin-inline-start:auto;margin-inline-end:12px}.language-control select{max-width:112px}}

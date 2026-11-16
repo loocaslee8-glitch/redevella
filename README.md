@@ -1,21 +1,26 @@
 # Redevella — Development Studio
 
-An international-first website development and redevelopment studio website.
+An international-minded website development and redevelopment studio website. The site uses a restrained blue-and-white portal-inspired design, with an emphasis on clear navigation and straightforward project inquiries.
 
 ## Stack
+
 - Next.js App Router
 - React and TypeScript
 - Custom responsive CSS design system
 - Lucide icons
+- Resend for server-side project inquiry email delivery
 
 ## Local development
+
 1. Install Node.js 20.9 or later.
 2. Clone this repository.
-3. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SITE_URL` to the canonical production origin when known.
-4. Run `npm install`.
-5. Run `npm run dev` and open http://localhost:3000.
+3. Copy `.env.example` to `.env.local`.
+4. Set `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin when a verified production domain is available. Until then, the current Netlify site URL is used as the fallback.
+5. Run `npm install`.
+6. Run `npm run dev` and open http://localhost:3000.
 
 ## Scripts
+
 - `npm run dev` — local development
 - `npm run build` — production build
 - `npm run start` — production server
@@ -23,38 +28,54 @@ An international-first website development and redevelopment studio website.
 - `npm run typecheck` — TypeScript checks
 
 ## Structure
-- `app/` — routes, metadata routes, and global styles
-- `components/` — shared site components
-- `lib/international.ts` — locale-aware formatting and text-direction utilities
+
+- `app/` — routes, page layouts, metadata routes, and global styles
+- `components/` — shared navigation, language provider, selector, and translations
+- `lib/international.ts` — locale-aware number, currency, date, and text-direction utilities
+- `lib/site.ts` — shared canonical site origin
+- `lib/metadata.ts` — reusable route-specific SEO metadata
 - `.github/workflows/ci.yml` — automated lint, typecheck, and production-build checks
 
 ## Project inquiry form
+
 The eight-step form sends a structured project brief to the configured Redevella inbox through a server-side Resend API route. It uses the visitor's email as the reply-to address. The website does not save inquiry submissions to its own application database.
 
-Configure these server-only variables in Netlify (or .env.local for local development):
-- CONTACT_TO_EMAIL — loocaslee8@gmail.com
-- CONTACT_FROM_EMAIL — Redevella <onboarding@resend.dev> for self-testing
-- RESEND_API_KEY — a Resend API key
+Configure these server-only variables in Netlify (or `.env.local` for local development):
 
-Keep all three values server-side; never use a NEXT_PUBLIC_ prefix or commit the API key. Resend's onboarding@resend.dev sender is for testing and can deliver only to the email address associated with your Resend account. That is suitable for checking that inquiries reach the Redevella inbox. Sending from a Redevella-branded address or delivering to other recipients requires a domain you control and have verified with Resend. The route includes server-side validation, same-origin checks, a request-size limit, explicit consent validation, and a honeypot. These are baseline controls, not a complete anti-abuse solution; add durable rate limiting before actively promoting the form. A basic privacy notice is available at /privacy; review it for the jurisdictions where you operate.
+- `CONTACT_TO_EMAIL` — `loocaslee8@gmail.com`
+- `CONTACT_FROM_EMAIL` — `Redevella <onboarding@resend.dev>` for account-owner testing
+- `RESEND_API_KEY` — a Resend API key
+
+Keep all three values server-side; never use a `NEXT_PUBLIC_` prefix or commit the API key. Resend's shared `onboarding@resend.dev` sender is for testing and can deliver only to the email address associated with the Resend account. Confirm that the account-owner email matches the configured recipient before testing delivery. Sending from a Redevella-branded address or delivering to other recipients requires a domain you control and have verified with Resend.
+
+The route includes server-side validation, same-origin checks, a request-size limit, explicit consent validation, and a honeypot. These are baseline controls, not a complete anti-abuse solution; add durable rate limiting and abuse monitoring before actively promoting the form. A basic privacy notice is available at `/privacy`; review it for the jurisdictions where you operate.
 
 ## International readiness
-The public site is currently English-only. `lib/international.ts` establishes a small foundation for locale-aware number, currency, and date formatting, plus text direction detection for right-to-left language codes. It does not add locale routing or translations. Add a locale only after its copy, metadata, form validation, and layout have been reviewed by a fluent speaker and tested. Phone and address fields still need purpose-built international handling before being collected for live submissions.
+
+The language selector currently offers English, Portuguese, Spanish, Arabic, German, and French. The first-pass translations live in `components/language-provider.tsx` and `components/translations.ts`; untranslated keys fall back to English. Arabic sets the document language and right-to-left direction.
+
+Language selection is currently client-side and stored in the visitor's browser. It does not yet create locale-specific URLs, server-rendered translations, or `hreflang` alternates, so search engines should not be assumed to index six distinct language versions. Translations are machine-assisted first drafts and require fluent-speaker review. The full site, form validation and messages, legal content, and RTL layouts still need language-by-language QA before international campaigns. Phone and address fields also need purpose-built international handling before being collected for live submissions.
 
 ## SEO and deployment configuration
-Set `NEXT_PUBLIC_SITE_URL` to the verified canonical HTTPS origin before deployment. The metadata, robots route, and sitemap use this value; the sitemap intentionally returns no entries while the canonical origin is unset, rather than publishing guessed URLs. Add a verified social preview image and review page-specific metadata before launch.
+
+The site uses route-specific titles, descriptions, canonical URLs, and Open Graph metadata. `robots.txt` and `sitemap.xml` share the same canonical-origin helper so their URLs remain consistent. Set `NEXT_PUBLIC_SITE_URL` to the verified production HTTPS origin after a custom domain is purchased and connected; until then, `https://redevella.netlify.app` is the fallback.
+
+A verified social preview image, localized URL strategy, and Search Console verification remain launch tasks. Do not add `hreflang` until each locale has its own stable, crawlable URL and reviewed content.
 
 ## Portfolio and claims
+
 Only publish real projects, client names, testimonials, performance metrics, credentials, and outcomes that Redevella can substantiate. The portfolio route currently explains that the portfolio is being populated rather than presenting fictional case studies.
 
 ## Git workflow
+
 Keep `main` stable. Create focused branches such as `feature/project-form` or `fix/mobile-navigation`. Open pull requests for review before merging. Never commit secrets; keep local environment files untracked.
 
 ## Before launch
-- Confirm brand and domain clearance; availability and trademark status have not been verified.
-- Test inquiry delivery to the Resend account-owner inbox using the Resend test sender.
+
+- Purchase and connect a Redevella domain; availability and trademark status have not been verified.
+- Create/configure the Resend account, store the API key as a Netlify secret, and test delivery to the account-owner inbox.
 - Before sending from a Redevella-branded address or to other recipients, verify a domain you control with Resend and update the sender address.
 - Add durable rate limiting/abuse monitoring and review privacy, terms, and cookie disclosures for applicable markets before actively promoting the form.
-- Configure the verified production origin, social images, and deployment.
-- Test keyboard navigation, screen readers, contrast, mobile breakpoints, and production performance.
+- Configure the verified production origin, social images, and Search Console.
+- Review translations with fluent speakers and complete responsive, keyboard, screen-reader, contrast, and RTL testing.
 - Run the GitHub Actions checks and review their results before merging.

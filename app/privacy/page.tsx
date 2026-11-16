@@ -2,11 +2,6 @@
 import Link from "next/link";
 import {useLocale} from "@/components/language-provider";
 
-export const metadata = {
-  title: "Privacy",
-  description: "How Redevella handles information submitted through its project inquiry form.",
-};
-
 export default function Privacy() {
   const {t}=useLocale();
   return (

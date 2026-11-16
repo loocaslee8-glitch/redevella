@@ -3,26 +3,25 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://redevella.netlify.app";
 
 export const metadata: Metadata = {
-  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Redevella — Thoughtful websites, built around your business",
+    default: "Redevella | International Website Development & Redesign",
     template: "%s | Redevella",
   },
   description:
-    "Website redevelopment and development for businesses ready for a clearer, more effective online presence.",
+    "Website development, redesign and practical digital improvements for businesses serving customers across markets.",
   applicationName: "Redevella",
-  robots: {
-    index: true,
-    follow: true,
-  },
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
   openGraph: {
-    title: "Redevella — Thoughtful websites, built around your business",
-    description: "A considered approach to website development and redevelopment.",
+    title: "Redevella | International Website Development & Redesign",
+    description: "Clear, practical websites for businesses ready to grow.",
     type: "website",
     siteName: "Redevella",
+    url: siteUrl,
   },
 };
 

@@ -17,3 +17,54 @@
 .form-error{margin:16px 0;color:#a33b2d;font-size:.92rem}
 
 .brief-document{margin-top:20px;padding:28px;background:#f7f6f2;border:1px solid var(--line);color:var(--ink)}.brief-document h2{font-size:24px;font-weight:500;letter-spacing:-.7px;margin:0 0 12px}.brief-document-intro{font-size:14px;margin:0 0 5px}.brief-document-note{font-size:11px;color:#62645c;margin:0 0 25px}.brief-document section{padding-top:18px;margin-top:18px;border-top:1px solid var(--line)}.brief-document h3{font-size:13px;font-weight:600;margin:0 0 12px}.brief-document dl{margin:0;display:grid;gap:10px}.brief-document dl>div{display:grid;grid-template-columns:minmax(125px, .7fr) 1.3fr;gap:14px}.brief-document dt{font-size:11px;color:#62645c}.brief-document dd{font-size:12px;line-height:1.6;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}@media(max-width:760px){.brief-document{padding:20px 16px}.brief-document dl>div{grid-template-columns:1fr;gap:3px}}
+
+
+/* International portal direction: restrained, high-contrast, utility-first. */
+:root {
+  --paper: #ffffff;
+  --ink: #172b45;
+  --muted: #4b5d70;
+  --line: #d6dee7;
+  --accent: #245b91;
+  --dark: #173451;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: Arial, Helvetica, sans-serif;
+  --mono: "Courier New", monospace;
+}
+body { background: #fff; color: var(--ink); }
+.site-header { background: #fff; border-bottom: 2px solid #245b91; }
+.wordmark { letter-spacing: -.8px; font-size: 23px; }
+.wordmark-dot { color: #245b91; }
+.desktop-nav { gap: 28px; }
+.desktop-nav a, .nav-cta { color: #263f5b; font-size: 13px; }
+.nav-cta { border-color: #9aabba; }
+.nav-cta:hover, .button-dark:hover { background: #123d67; color: #fff; }
+.hero { padding-top: 66px; }
+.hero-kicker, .page-kicker { color: #425a73; }
+.hero h1, .page-title { font-family: Arial, Helvetica, sans-serif; font-weight: 700; letter-spacing: -2.8px; line-height: 1.08; }
+.hero h1 em, .page-title em, .section-heading h2 em, .process-preview h2 em,
+.principles-section h2 em, .closing-inner h2 em { font-family: Georgia, "Times New Roman", serif; font-style: normal; font-weight: 400; }
+.hero-art { display: none; }
+.hero-bottom { margin-bottom: 54px; }
+.intro-band, .closing-cta { background: #f2f6fa; border-top: 1px solid #d6dee7; border-bottom: 1px solid #d6dee7; }
+.art-panel, .work-placeholder, .contact-panel { background: #f2f6fa; }
+.dark-section, .site-footer { background: #173451; }
+.button { border-radius: 2px; min-height: 44px; }
+.button-dark { background: #245b91; }
+.button-light { color: #173451; }
+.service-row, .detail-row { border-color: #d6dee7; }
+.service-number, .service-arrow, .principles-list svg { color: #245b91; }
+.eyebrow, .service-desc, .detail-row p, .local-note { color: #4b5d70; }
+.form-card { background: #fff; border-color: #cbd6e1; }
+.form-field input, .form-field textarea { background: #fff; border-color: #9aabba; }
+.form-field input::placeholder, .form-field textarea::placeholder { color: #596b7d; }
+.choice, .option { color: #263f5b; border-color: #aebdcb; }
+.choice.selected, .option.selected { background: #eaf2fa; border-color: #245b91; }
+.step-labels button { color: #40566d; border-color: #9aabba; }
+.step-labels button.active { background: #245b91; border-color: #245b91; }
+.progress-track span { background: #245b91; }
+:focus-visible { outline-color: #145da0; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .hero h1 { letter-spacing: -1.8px; }
+  .page-title { letter-spacing: -1.6px; }
+}

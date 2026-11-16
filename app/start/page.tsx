@@ -11,19 +11,34 @@ function Textarea({label,value,onChange,placeholder=""}:{label:string;value:stri
 export default function StartProject(){
  const [step,setStep]=useState(0),[data,setData]=useState<Data>(empty),[done,setDone]=useState(false),[copied,setCopied]=useState(false),[sending,setSending]=useState(false),[sendError,setSendError]=useState(""),[fax,setFax]=useState("");
  const set=(key:keyof Data,value:Data[keyof Data])=>setData(old=>({...old,[key]:value}));
+ const briefSections=useMemo(()=>[
+  {title:"Company overview",items:[
+   ["Company",data.company],["Industry",data.industry],["Location",[data.city,data.country].filter(Boolean).join(", ")],["Primary language",data.language],["Current website",data.website],["Contact",data.contact],["Email",data.email]
+  ]},
+  {title:"Project overview",items:[
+   ["Project type",data.need],["What you would like to improve",data.improvements]
+  ]},
+  {title:"Business and audience",items:[
+   ["What the company does",data.description],["Target customers",data.audience],["What makes the business distinct",data.difference]
+  ]},
+  {title:"Brand and design direction",items:[
+   ["Brand personality",data.personality],["Logo and brand assets",data.brandAssets],["Brand colours",data.colors],["Preferred visual style",data.style],["Reference websites",data.references]
+  ]},
+  {title:"Website scope",items:[
+   ["Requested pages",data.pages.join(", ")],["Requested functionality",data.features.join(", ")]
+  ]},
+  {title:"Objectives and priorities",items:[
+   ["Main objective",data.objective],["Highest priority",data.priority]
+  ]},
+  {title:"Additional context",items:[["Notes",data.notes]]}
+ ].map(section=>({...section,items:section.items.filter(([,value])=>value.trim())})).filter(section=>section.items.length>0),[data]);
  const brief=useMemo(()=>[
- "# Website Project Brief","",
- "You are a professional website designer and senior full-stack developer. Build a complete, responsive website for the company described below. Follow the company's brand identity, business objectives, design preferences, content requirements, and functionality requests. Do not invent company information, testimonials, awards, statistics, or claims. Identify material gaps before development.",
- "",
- "## 1. Company information",`- Company: ${data.company}`,`- Industry: ${data.industry}`,`- Country / city: ${data.country} / ${data.city}`,`- Primary language: ${data.language}`,`- Existing website: ${data.website}`,`- Contact: ${data.contact} (${data.email})`,"",
- "## 2. Project requirements",`- Project type: ${data.need}`,`- Desired improvements: ${data.improvements}`,"",
- "## 3. Company and brand",`- What the company does: ${data.description}`,`- Target audience: ${data.audience}`,`- Differentiator: ${data.difference}`,`- Brand personality: ${data.personality}`,`- Logo / brand assets: ${data.brandAssets}`,`- Brand colours: ${data.colors}`,"",
- "## 4. Design direction",`- Preferred style: ${data.style}`,`- Reference websites: ${data.references}`,"",
- "## 5. Pages and functionality",`- Requested pages: ${data.pages.join(", ")}`,`- Requested features: ${data.features.join(", ")}`,"",
- "## 6. Business objectives",`- Main objective: ${data.objective}`,`- Highest priority: ${data.priority}`,"",
- "## 7. Additional instructions",data.notes,"",
- "## Implementation guidance","Build for mobile and desktop, use accessible semantic HTML, follow SEO fundamentals, and account for international formats and localization where relevant. Use placeholders only where information is missing. Test the completed website and document anything incomplete."
- ].join("\n"),[data]);
+  "WEBSITE PROJECT BRIEF",
+  `Prepared for: ${data.company}`,
+  "Prepared from the information shared with Redevella.",
+  "",
+  ...briefSections.flatMap(section=>[section.title.toUpperCase(),...section.items.map(([label,value])=>`${label}: ${value}`),""])
+ ].join("\n").trim(),[briefSections,data.company]);
  const submitInquiry = async () => {
   setSending(true);
   setSendError("");
@@ -45,7 +60,7 @@ export default function StartProject(){
  const copy=async()=>{try{await navigator.clipboard.writeText(brief);setCopied(true);window.setTimeout(()=>setCopied(false),2200)}catch{alert("Clipboard access is unavailable. You can still use Download Project Brief.")}};
  const download=()=>{const url=URL.createObjectURL(new Blob([brief],{type:"text/markdown;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="website-project-brief.md";a.click();URL.revokeObjectURL(url)};
  const toggle=(key:"pages"|"features",v:string)=>set(key,data[key].includes(v)?data[key].filter(x=>x!==v):[...data[key],v]);
- if(done)return <div className="page-shell section-shell form-page"><div className="success-icon"><Check/></div><div className="page-kicker">PROJECT BRIEF / READY</div><h1 className="page-title">A clearer brief<br/><em>starts here.</em></h1><p className="page-lede">Your project inquiry has been sent to Redevella. You can also keep a copy of the structured brief for your records.</p><div className="brief-actions"><button className="button button-dark" onClick={copy}><Copy size={16}/>{copied?"Copied":"Copy AI Website Brief"}</button><button className="button button-outline" onClick={download}><Download size={16}/>Download Project Brief</button></div><details className="brief-preview"><summary>View project brief</summary><pre>{brief}</pre></details><p className="local-note">Your inquiry was emailed to Redevella. The brief below is available to copy or download for your records.</p><button className="text-link" onClick={()=>{setDone(false);setStep(0)}}>Back to form</button></div>;
+ if(done)return <div className="page-shell section-shell form-page"><div className="success-icon"><Check/></div><div className="page-kicker">PROJECT BRIEF / READY</div><h1 className="page-title">A clearer brief<br/><em>starts here.</em></h1><p className="page-lede">Your project inquiry has been sent to Redevella. You can also keep a copy of the structured brief for your records.</p><div className="brief-actions"><button className="button button-dark" onClick={copy}><Copy size={16}/>{copied?"Copied":"Copy Project Brief"}</button><button className="button button-outline" onClick={download}><Download size={16}/>Download Project Brief</button></div><details className="brief-preview"><summary>View project brief</summary><div className="brief-document"><h2>Website Project Brief</h2><p className="brief-document-intro">Prepared for <strong>{data.company}</strong></p><p className="brief-document-note">A summary of the information shared with Redevella.</p>{briefSections.map(section=><section key={section.title}><h3>{section.title}</h3><dl>{section.items.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>)}</div></details><p className="local-note">Your inquiry was emailed to Redevella. The brief below is available to copy or download for your records.</p><button className="text-link" onClick={()=>{setDone(false);setStep(0)}}>Back to form</button></div>;
  return <div className="page-shell section-shell form-page"><div className="page-kicker">START A PROJECT / INITIAL BRIEF</div><h1 className="page-title">Let&apos;s start with<br/><em>the essentials.</em></h1><p className="page-lede">A few thoughtful questions will help us understand your business and what a better website could do for it.</p><div className="form-progress"><div className="progress-label"><span>STEP {step+1} OF 8</span><span>{titles[step]}</span></div><div className="progress-track"><span style={{width:`${(step+1)*12.5}%`}}/></div><div className="step-labels">{titles.map((t,i)=><button key={t} className={step===i?"active":""} onClick={()=>setStep(i)} aria-label={`Go to step ${i+1}: ${t}`}>{i+1}</button>)}</div></div>
  <section className="form-card"><div className="form-card-head"><span className="eyebrow">0{step+1} / 08</span><h2>{["Company information","What do you need?","Company & brand","Design preferences","Website content & features","Business objectives","Final instructions","Review & submit"][step]}</h2><p>{["First, a little context about your business.","Tell us what kind of website work you have in mind.","Help us understand what makes your business distinct.","Share the visual direction you have in mind.","Choose the pages and functionality your website needs.","What should the website help your business achieve?","Anything else we should know before getting started?","Review your answers and confirm before sending your inquiry."][step]}</p></div>
  {step===0&&<div className="form-grid"><Input label="Company name *" value={data.company} onChange={v=>set("company",v)}/><Input label="Industry" value={data.industry} onChange={v=>set("industry",v)}/><Input label="Country *" value={data.country} onChange={v=>set("country",v)}/><Input label="City / region" value={data.city} onChange={v=>set("city",v)}/><Input label="Primary language" value={data.language} onChange={v=>set("language",v)}/><Input label="Current website" value={data.website} onChange={v=>set("website",v)} placeholder="https://"/><Input label="Contact person's name" value={data.contact} onChange={v=>set("contact",v)}/><Input label="Business email *" value={data.email} onChange={v=>set("email",v)} type="email"/></div>}

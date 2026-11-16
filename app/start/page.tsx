@@ -7,8 +7,8 @@ const empty:Data={company:"",industry:"",country:"",city:"",language:"",website:
 const titles=["Company","Project","Brand","Design","Features","Goals","Details","Review"];
 const pages=["Home","About","Services","Products","Portfolio","Contact","Blog","Booking","FAQ","Testimonials","Other"];
 const features=["Contact forms","Booking system","Online payments","E-commerce","Customer accounts","Maps","WhatsApp","Newsletter","CRM integration","Multiple languages","Other"];
-function Input({label,value,onChange,placeholder="",type="text"}:{label:string;value:string;onChange:(v:string)=>void;placeholder?:string;type?:string}){return <label className="form-field"><span>{t(label)}</span><input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/></label>}
-function Textarea({label,value,onChange,placeholder=""}:{label:string;value:string;onChange:(v:string)=>void;placeholder?:string}){return <label className="form-field"><span>{t(label)}</span><textarea rows={4} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/></label>}
+function Input({label,value,onChange,placeholder="",type="text"}:{label:string;value:string;onChange:(v:string)=>void;placeholder?:string;type?:string}){const {t}=useLocale();return <label className="form-field"><span>{t(label)}</span><input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/></label>}
+function Textarea({label,value,onChange,placeholder=""}:{label:string;value:string;onChange:(v:string)=>void;placeholder?:string}){const {t}=useLocale();return <label className="form-field"><span>{t(label)}</span><textarea rows={4} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/></label>}
 export default function StartProject(){
  const {t}=useLocale();
  const [step,setStep]=useState(0),[data,setData]=useState<Data>(empty),[done,setDone]=useState(false),[copied,setCopied]=useState(false),[sending,setSending]=useState(false),[sendError,setSendError]=useState(""),[fax,setFax]=useState("");

@@ -185,6 +185,8 @@ const formMessages: Record<string,Partial<Record<Locale,string>>> = {
 
 
 Object.assign(formMessages,{
+ "Let's start with the essentials.":{pt:"Vamos começar pelo essencial.",es:"Empecemos por lo esencial.",ar:"لنبدأ بالأساسيات.",de:"Beginnen wir mit dem Wesentlichen.",fr:"Commençons par l’essentiel."},
+ "INFORMATION / PRIVACY":{pt:"INFORMAÇÕES / PRIVACIDADE",es:"INFORMACIÓN / PRIVACIDAD",ar:"المعلومات / الخصوصية",de:"INFORMATIONEN / DATENSCHUTZ",fr:"INFORMATIONS / CONFIDENTIALITÉ"},
  "Good work speaks for itself.":{pt:"O bom trabalho fala por si.",es:"El buen trabajo habla por sí solo.",ar:"العمل الجيد يتحدث عن نفسه.",de:"Gute Arbeit spricht für sich.",fr:"Le bon travail parle de lui-même."},
  "A clear path from first idea to launch.":{pt:"Um caminho claro da primeira ideia ao lançamento.",es:"Un camino claro desde la primera idea hasta el lanzamiento.",ar:"مسار واضح من الفكرة الأولى إلى الإطلاق.",de:"Ein klarer Weg von der ersten Idee bis zum Start.",fr:"Un parcours clair de la première idée au lancement."},
  "A thoughtful partner for your next chapter.":{pt:"Um parceiro atento para a sua próxima etapa.",es:"Un socio atento para tu próxima etapa.",ar:"شريك مدروس لخطوتك القادمة.",de:"Ein durchdachter Partner für Ihr nächstes Kapitel.",fr:"Un partenaire attentif pour votre prochaine étape."},

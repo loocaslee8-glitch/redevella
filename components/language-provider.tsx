@@ -1,5 +1,6 @@
 "use client";
 
+import {translate} from "@/components/translations";
 import {createContext,useContext,useEffect,useMemo,useState, type ReactNode} from "react";
 
 export const locales = ["en","pt","es","ar","de","fr"] as const;
@@ -18,7 +19,7 @@ const copy: Record<Locale,Record<string,string>> = {
 };
 
 const Context=createContext<{locale:Locale;setLocale:(locale:Locale)=>void;t:(key:string)=>string}>({
- locale:"en",setLocale:()=>{},t:(key)=>copy.en[key]??key
+ locale:"en",setLocale:()=>{},t:(key)=>copy.en[key]??translate("en",key)
 });
 
 export function LanguageProvider({children}:{children:ReactNode}){
@@ -33,7 +34,7 @@ export function LanguageProvider({children}:{children:ReactNode}){
    window.localStorage.setItem("redevella-locale",locale);
  },[locale]);
  const setLocale=(next:Locale)=>setLocaleState(next);
- const value=useMemo(()=>({locale,setLocale,t:(key:string)=>copy[locale][key]??copy.en[key]??key}),[locale]);
+ const value=useMemo(()=>({locale,setLocale,t:(key:string)=>copy[locale][key]??translate(locale,key)}),[locale]);
  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export function useLocale(){return useContext(Context);}

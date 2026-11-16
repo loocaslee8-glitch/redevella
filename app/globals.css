@@ -15,3 +15,5 @@
 /* Inquiry form feedback and non-interactive spam trap */
 .honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
 .form-error{margin:16px 0;color:#a33b2d;font-size:.92rem}
+
+.brief-document{margin-top:20px;padding:28px;background:#f7f6f2;border:1px solid var(--line);color:var(--ink)}.brief-document h2{font-size:24px;font-weight:500;letter-spacing:-.7px;margin:0 0 12px}.brief-document-intro{font-size:14px;margin:0 0 5px}.brief-document-note{font-size:11px;color:#62645c;margin:0 0 25px}.brief-document section{padding-top:18px;margin-top:18px;border-top:1px solid var(--line)}.brief-document h3{font-size:13px;font-weight:600;margin:0 0 12px}.brief-document dl{margin:0;display:grid;gap:10px}.brief-document dl>div{display:grid;grid-template-columns:minmax(125px, .7fr) 1.3fr;gap:14px}.brief-document dt{font-size:11px;color:#62645c}.brief-document dd{font-size:12px;line-height:1.6;margin:0;overflow-wrap:anywhere;white-space:pre-wrap}@media(max-width:760px){.brief-document{padding:20px 16px}.brief-document dl>div{grid-template-columns:1fr;gap:3px}}

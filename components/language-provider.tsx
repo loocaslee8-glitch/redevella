@@ -25,13 +25,21 @@ const Context=createContext<{locale:Locale;setLocale:(locale:Locale)=>void;t:(ke
 export function LanguageProvider({children}:{children:ReactNode}){
  const [locale,setLocaleState]=useState<Locale>("en");
  useEffect(()=>{
-   const saved=window.localStorage.getItem("redevella-locale");
-   if(saved && locales.includes(saved as Locale)) setLocaleState(saved as Locale);
+   try {
+     const saved=window.localStorage.getItem("redevella-locale");
+     if(saved && locales.includes(saved as Locale)) setLocaleState(saved as Locale);
+   } catch {
+     // Language selection still works for this visit when storage is unavailable.
+   }
  },[]);
  useEffect(()=>{
    document.documentElement.lang=locale;
    document.documentElement.dir=locale==="ar"?"rtl":"ltr";
-   window.localStorage.setItem("redevella-locale",locale);
+   try {
+     window.localStorage.setItem("redevella-locale",locale);
+   } catch {
+     // Do not break language switching when browser storage is blocked.
+   }
  },[locale]);
  const setLocale=(next:Locale)=>setLocaleState(next);
  const value=useMemo(()=>({locale,setLocale,t:(key:string)=>copy[locale][key]??translate(locale,key)}),[locale]);

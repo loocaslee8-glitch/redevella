@@ -1,6 +1,6 @@
 "use client";
 import {useLocale,locales,localeNames,type Locale} from "@/components/language-provider";
 export function LanguageSelector(){
- const {locale,setLocale,t}=useLocale();
- return <label className="language-control"><span>{t("language")}</span><select aria-label={t("language")} value={locale} onChange={e=>setLocale(e.target.value as Locale)}>{locales.map(code=><option key={code} value={code}>{localeNames[code]}</option>)}</select></label>;
+ const {locale,setLocale}=useLocale();
+ return <div className="language-control" role="group" aria-label="Choose language">{locales.map(code=><button type="button" key={code} lang={code} dir={code==="ar"?"rtl":"ltr"} className={locale===code?"language-option is-active":"language-option"} aria-pressed={locale===code} onClick={()=>setLocale(code)}>{localeNames[code]}</button>)}</div>;
 }

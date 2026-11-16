@@ -205,4 +205,42 @@ Object.assign(formMessages,{
  "contact page":{pt:"página de contacto",es:"página de contacto",ar:"صفحة التواصل",de:"Kontaktseite",fr:"page de contact"}
 });
 
+
+Object.assign(formMessages,{
+ "STEP":{pt:"ETAPA",es:"PASO",ar:"الخطوة",de:"SCHRITT",fr:"ÉTAPE"},
+ "OF":{pt:"DE",es:"DE",ar:"من",de:"VON",fr:"SUR"},
+ "Go to step":{pt:"Ir para a etapa",es:"Ir al paso",ar:"انتقل إلى الخطوة",de:"Zu Schritt",fr:"Aller à l’étape"},
+ "Company":{pt:"Empresa",es:"Empresa",ar:"الشركة",de:"Unternehmen",fr:"Entreprise"},
+ "Project":{pt:"Projeto",es:"Proyecto",ar:"المشروع",de:"Projekt",fr:"Projet"},
+ "Brand":{pt:"Marca",es:"Marca",ar:"العلامة التجارية",de:"Marke",fr:"Marque"},
+ "Design":{pt:"Design",es:"Diseño",ar:"التصميم",de:"Design",fr:"Design"},
+ "Features":{pt:"Funcionalidades",es:"Funciones",ar:"الميزات",de:"Funktionen",fr:"Fonctionnalités"},
+ "Goals":{pt:"Objetivos",es:"Objetivos",ar:"الأهداف",de:"Ziele",fr:"Objectifs"},
+ "Details":{pt:"Detalhes",es:"Detalles",ar:"التفاصيل",de:"Details",fr:"Détails"},
+ "Review":{pt:"Revisão",es:"Revisión",ar:"المراجعة",de:"Überprüfung",fr:"Vérification"},
+ "Company overview":{pt:"Visão geral da empresa",es:"Resumen de la empresa",ar:"نظرة عامة على الشركة",de:"Unternehmensübersicht",fr:"Présentation de l’entreprise"},
+ "Project overview":{pt:"Visão geral do projeto",es:"Resumen del proyecto",ar:"نظرة عامة على المشروع",de:"Projektübersicht",fr:"Présentation du projet"},
+ "Business and audience":{pt:"Empresa e público",es:"Negocio y público",ar:"الأعمال والجمهور",de:"Unternehmen und Zielgruppe",fr:"Entreprise et public"},
+ "Brand and design direction":{pt:"Marca e direção de design",es:"Marca y dirección de diseño",ar:"العلامة التجارية واتجاه التصميم",de:"Marke und Designrichtung",fr:"Marque et direction artistique"},
+ "Website scope":{pt:"Âmbito do website",es:"Alcance del sitio web",ar:"نطاق الموقع",de:"Umfang der Website",fr:"Périmètre du site web"},
+ "Objectives and priorities":{pt:"Objetivos e prioridades",es:"Objetivos y prioridades",ar:"الأهداف والأولويات",de:"Ziele und Prioritäten",fr:"Objectifs et priorités"},
+ "Additional context":{pt:"Contexto adicional",es:"Contexto adicional",ar:"معلومات إضافية",de:"Zusätzlicher Kontext",fr:"Contexte complémentaire"},
+ "Location":{pt:"Localização",es:"Ubicación",ar:"الموقع",de:"Standort",fr:"Localisation"},
+ "Email":{pt:"Email",es:"Correo electrónico",ar:"البريد الإلكتروني",de:"E-Mail",fr:"E-mail"},
+ "Project type":{pt:"Tipo de projeto",es:"Tipo de proyecto",ar:"نوع المشروع",de:"Projektart",fr:"Type de projet"},
+ "What you would like to improve":{pt:"O que pretende melhorar",es:"Qué te gustaría mejorar",ar:"ما ترغب في تحسينه",de:"Was Sie verbessern möchten",fr:"Ce que vous souhaitez améliorer"},
+ "What the company does":{pt:"Atividade da empresa",es:"Actividad de la empresa",ar:"نشاط الشركة",de:"Tätigkeit des Unternehmens",fr:"Activité de l’entreprise"},
+ "Target customers":{pt:"Clientes-alvo",es:"Clientes objetivo",ar:"العملاء المستهدفون",de:"Zielkunden",fr:"Clients cibles"},
+ "What makes the business distinct":{pt:"O que distingue a empresa",es:"Qué distingue al negocio",ar:"ما يميز الشركة",de:"Was das Unternehmen auszeichnet",fr:"Ce qui distingue l’entreprise"},
+ "Logo and brand assets":{pt:"Logótipo e materiais da marca",es:"Logotipo y recursos de marca",ar:"الشعار وأصول العلامة",de:"Logo und Markenmaterialien",fr:"Logo et éléments de marque"},
+ "Brand colours":{pt:"Cores da marca",es:"Colores de marca",ar:"ألوان العلامة",de:"Markenfarben",fr:"Couleurs de marque"},
+ "Preferred visual style":{pt:"Estilo visual preferido",es:"Estilo visual preferido",ar:"النمط البصري المفضل",de:"Bevorzugter visueller Stil",fr:"Style visuel préféré"},
+ "Reference websites":{pt:"Websites de referência",es:"Sitios web de referencia",ar:"مواقع مرجعية",de:"Referenz-Websites",fr:"Sites de référence"},
+ "Requested pages":{pt:"Páginas solicitadas",es:"Páginas solicitadas",ar:"الصفحات المطلوبة",de:"Gewünschte Seiten",fr:"Pages demandées"},
+ "Requested functionality":{pt:"Funcionalidades solicitadas",es:"Funciones solicitadas",ar:"الوظائف المطلوبة",de:"Gewünschte Funktionen",fr:"Fonctionnalités demandées"},
+ "Main objective":{pt:"Objetivo principal",es:"Objetivo principal",ar:"الهدف الرئيسي",de:"Hauptziel",fr:"Objectif principal"},
+ "Highest priority":{pt:"Prioridade máxima",es:"Prioridad principal",ar:"الأولوية القصوى",de:"Höchste Priorität",fr:"Priorité absolue"},
+ "Notes":{pt:"Notas",es:"Notas",ar:"ملاحظات",de:"Notizen",fr:"Notes"}
+});
+
 export function translate(locale:Locale,key:string){return locale==="en"?key:formMessages[key]?.[locale]??messages[key]?.[locale]??key;}

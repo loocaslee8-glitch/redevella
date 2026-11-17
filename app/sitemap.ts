@@ -4,6 +4,7 @@ import { getSiteUrl } from "@/lib/site";
 const publicRoutes = [
   "/",
   "/services",
+  "/pricing",
   "/work",
   "/process",
   "/about",

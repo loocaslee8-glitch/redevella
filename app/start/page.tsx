@@ -1,6 +1,5 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
-import { useSearchParams } from "next/navigation";
 import { getCommercialPackage } from "@/lib/commercial";
 import {ArrowLeft,ArrowRight,Copy,Download,Check} from "lucide-react";
 import {useLocale} from "@/components/language-provider";
@@ -13,9 +12,8 @@ function Input({label,value,onChange,placeholder="",type="text"}:{label:string;v
 function Textarea({label,value,onChange,placeholder=""}:{label:string;value:string;onChange:(v:string)=>void;placeholder?:string}){const {t}=useLocale();return <label className="form-field"><span>{t(label)}</span><textarea rows={4} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/></label>}
 export default function StartProject(){
  const {t}=useLocale();
- const searchParams=useSearchParams();
  const [step,setStep]=useState(0),[data,setData]=useState<Data>(empty),[done,setDone]=useState(false),[copied,setCopied]=useState(false),[sending,setSending]=useState(false),[sendError,setSendError]=useState(""),[fax,setFax]=useState(""),[confirmationEmailSent,setConfirmationEmailSent]=useState(false);
- useEffect(()=>{const packageId=searchParams.get("package")||"";if(getCommercialPackage(packageId))setData(old=>({...old,packageId}));},[searchParams]);
+ useEffect(()=>{const packageId=new URLSearchParams(window.location.search).get("package")||"";if(getCommercialPackage(packageId))setData(old=>({...old,packageId}));},[]);
  const selectedPackage=getCommercialPackage(data.packageId);
  const set=(key:keyof Data,value:Data[keyof Data])=>setData(old=>({...old,[key]:value}));
  const briefSections=useMemo(()=>[

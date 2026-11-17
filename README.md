@@ -44,6 +44,7 @@ Configure these server-only variables in Netlify (or `.env.local` for local deve
 
 - `CONTACT_TO_EMAIL` — `loocaslee8@gmail.com`
 - `CONTACT_FROM_EMAIL` — `Redevella <onboarding@resend.dev>` for account-owner testing
+- `CONTACT_CONFIRMATION_FROM_EMAIL` — optional customer receipt sender; configure a Resend-verified sender for delivery to customers
 - `RESEND_API_KEY` — a Resend API key
 
 Keep all three values server-side; never use a `NEXT_PUBLIC_` prefix or commit the API key. Resend's shared `onboarding@resend.dev` sender is for testing and can deliver only to the email address associated with the Resend account. Confirm that the account-owner email matches the configured recipient before testing delivery. Sending from a Redevella-branded address or delivering to other recipients requires a domain you control and have verified with Resend.

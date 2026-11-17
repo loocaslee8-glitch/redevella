@@ -6,7 +6,7 @@ import {useLocale} from "@/components/language-provider";
 import {LanguageSelector} from "@/components/language-selector";
 export function SiteHeader(){
  const [open,setOpen]=useState(false);const {t}=useLocale();
- const links=[["/services",t("services")],["/work",t("work")],["/process",t("process")],["/about",t("about")],["/contact",t("contact")]];
+ const links=[["/services",t("services")],["/pricing",t("Pricing")],["/work",t("work")],["/process",t("process")],["/about",t("about")],["/contact",t("contact")]];
  return <header className="site-header portal-header">
   <div className="portal-header-main">
    <div className="portal-header-inner">

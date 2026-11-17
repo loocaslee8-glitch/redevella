@@ -2,12 +2,17 @@
 
 import {translate} from "@/components/translations";
 import {createContext,useContext,useEffect,useMemo,useState, type ReactNode} from "react";
+import {
+  DEFAULT_LOCALE,
+  LOCALE_NAMES,
+  SUPPORTED_LOCALES,
+  getTextDirection,
+  type SupportedLocale,
+} from "@/lib/international";
 
-export const locales = ["en","pt","es","ar","de","fr"] as const;
-export type Locale = typeof locales[number];
-export const localeNames: Record<Locale,string> = {
-  en:"English", pt:"Português", es:"Español", ar:"العربية", de:"Deutsch", fr:"Français"
-};
+export const locales = SUPPORTED_LOCALES;
+export type Locale = SupportedLocale;
+export const localeNames = LOCALE_NAMES;
 
 const copy: Record<Locale,Record<string,string>> = {
  en:{services:"Services",work:"Selected work",process:"Our approach",about:"About",start:"Start a project",contact:"Contact",privacy:"Privacy",explore:"Explore",startHere:"Start here",language:"Language",skip:"Skip to content",footer:"A development studio for businesses ready for a more considered web presence.",tagline:"Thoughtful by design. Built for everywhere.","INTERNATIONAL WEBSITE STUDIO":"INTERNATIONAL WEBSITE STUDIO","SELECT LANGUAGE":"SELECT LANGUAGE","HOW CAN WE HELP?":"HOW CAN WE HELP?","CHOOSE A STARTING POINT":"CHOOSE A STARTING POINT","A STRAIGHTFORWARD PROCESS":"A STRAIGHTFORWARD PROCESS","INDEPENDENT. INTERNATIONAL. PRACTICAL.":"INDEPENDENT. INTERNATIONAL. PRACTICAL.","All rights reserved.":"All rights reserved.","Explore our services":"Explore our services","Understand what your website needs and how we can help.":"Understand what your website needs and how we can help.","View services":"View services","Share a few details and receive a clear project brief.":"Share a few details and receive a clear project brief.","Start your inquiry":"Start your inquiry","View selected work":"View selected work","See our approach to thoughtful website development.":"See our approach to thoughtful website development.","Explore our work":"Explore our work","A better website begins with a clear next step.":"A better website begins with a clear next step.","We help businesses create, improve, and manage clear, effective websites for customers around the world.":"We help businesses create, improve, and manage clear, effective websites for customers around the world.","Clear from the first conversation to launch.":"Clear from the first conversation to launch.","See how we work":"See how we work","Thoughtful website development for businesses ready to move forward.":"Thoughtful website development for businesses ready to move forward.","Contact Redevella":"Contact Redevella"},
@@ -19,11 +24,11 @@ const copy: Record<Locale,Record<string,string>> = {
 };
 
 const Context=createContext<{locale:Locale;setLocale:(locale:Locale)=>void;t:(key:string)=>string}>({
- locale:"en",setLocale:()=>{},t:(key)=>copy.en[key]??translate("en",key)
+ locale:DEFAULT_LOCALE,setLocale:()=>{},t:(key)=>copy[DEFAULT_LOCALE][key]??translate(DEFAULT_LOCALE,key)
 });
 
 export function LanguageProvider({children}:{children:ReactNode}){
- const [locale,setLocaleState]=useState<Locale>("en");
+ const [locale,setLocaleState]=useState<Locale>(DEFAULT_LOCALE);
  useEffect(()=>{
    try {
      const saved=window.localStorage.getItem("redevella-locale");
@@ -34,7 +39,7 @@ export function LanguageProvider({children}:{children:ReactNode}){
  },[]);
  useEffect(()=>{
    document.documentElement.lang=locale;
-   document.documentElement.dir=locale==="ar"?"rtl":"ltr";
+   document.documentElement.dir=getTextDirection(locale);
    try {
      window.localStorage.setItem("redevella-locale",locale);
    } catch {

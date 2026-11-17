@@ -35,3 +35,5 @@ html[dir="rtl"] input[type="tel"] {
   direction: ltr;
   text-align: left;
 }
+
+.inquiry-receipt,.proposal-next-step{display:flex;flex-direction:column;gap:6px;margin:15px 0;padding:16px 18px;border:1px solid #cfe0eb;border-radius:3px;background:#f3f8fc;color:#315b7b;font-size:12px;line-height:1.6}.inquiry-receipt strong,.proposal-next-step strong{color:#214e70}.inquiry-receipt span,.proposal-next-step p{margin:0;color:#61788c}.inquiry-receipt bdi{font-weight:600;color:#315b7b}.proposal-next-step{margin-top:10px}

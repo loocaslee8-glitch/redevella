@@ -52,9 +52,11 @@ The route includes server-side validation, same-origin checks, a request-size li
 
 ## International readiness
 
-The language selector currently offers English, Portuguese, Spanish, Arabic, German, and French. The first-pass translations live in `components/language-provider.tsx` and `components/translations.ts`; untranslated keys fall back to English. Arabic sets the document language and right-to-left direction.
+The shared locale registry and formatting helpers live in `lib/international.ts`. The language selector currently offers English, Portuguese, Spanish, Arabic, German, and French; the first-pass UI copy is in `components/language-provider.tsx` and `components/translations.ts`. Untranslated keys display their English source text. Number, currency, and date helpers use the selected locale through the browser's `Intl` APIs. Arabic receives a right-to-left document direction, with initial directional layout rules in `app/portal.css`.
 
-Language selection is currently client-side and stored in the visitor's browser. It does not yet create locale-specific URLs, server-rendered translations, or `hreflang` alternates, so search engines should not be assumed to index six distinct language versions. Translations are machine-assisted first drafts and require fluent-speaker review. The full site, form validation and messages, legal content, and RTL layouts still need language-by-language QA before international campaigns. Phone and address fields also need purpose-built international handling before being collected for live submissions.
+A translation-coverage check validates that each catalog entry has a non-empty value for all five non-English locales. This checks presence only; it cannot assess grammar, cultural suitability, terminology, or legal accuracy. All translations remain first drafts and need fluent-speaker review.
+
+Language selection is currently client-side and stored in the visitor's browser. It does not yet create locale-specific URLs, server-rendered translations, or `hreflang` alternates, so search engines should not be assumed to index six distinct language versions. The full site, form validation and messages, legal content, and RTL layouts still need language-by-language QA before international campaigns. Phone and address fields also need purpose-built international handling before being collected for live submissions.
 
 ## SEO and deployment configuration
 

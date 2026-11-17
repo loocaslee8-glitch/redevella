@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getCommercialPackage } from "@/lib/commercial";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -50,6 +51,8 @@ export async function POST(request: NextRequest) {
   const company = typeof data.company === "string" ? data.company.trim() : "";
   const email = typeof data.email === "string" ? data.email.trim() : "";
   const contact = typeof data.contact === "string" ? data.contact.trim() : "";
+  const packageId = typeof data.packageId === "string" ? data.packageId : "";
+  const selectedPackage = packageId ? getCommercialPackage(packageId) : undefined;
   const brief = typeof data.brief === "string" ? data.brief.trim() : "";
   const honeypot = typeof data.website === "string" ? data.website.trim() : "";
 
@@ -61,7 +64,7 @@ export async function POST(request: NextRequest) {
   if (!EMAIL_PATTERN.test(email) || email.length > 254) {
     return NextResponse.json({ error: "Please provide a valid email address." }, { status: 400 });
   }
-  if (contact.length > 160 || !brief || brief.length > MAX_BODY_BYTES) {
+  if ((packageId && !selectedPackage) || contact.length > 160 || !brief || brief.length > MAX_BODY_BYTES) {
     return NextResponse.json({ error: "Please review your project details and try again." }, { status: 400 });
   }
   if (data.consent !== true) {
@@ -91,7 +94,7 @@ export async function POST(request: NextRequest) {
         to: [recipient],
         reply_to: email,
         subject: `New Redevella project inquiry — ${company.replace(/[\r\n]/g, " ")}`,
-        text: `New project inquiry from ${company}\nContact: ${contact || "Not provided"}\nReply to: ${email}\n\n--- Project brief ---\n\n${brief}`,
+        text: `New project inquiry from ${company}\nContact: ${contact || "Not provided"}\nReply to: ${email}\nPackage interest: ${selectedPackage ? selectedPackage.name + " (" + selectedPackage.priceLabel + " USD)" : "No package selected"}\n\n--- Project brief ---\n\n${brief}`,
       }),
       cache: "no-store",
     });
@@ -109,5 +112,32 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  return NextResponse.json({ ok: true });
+  const confirmationSender = process.env.CONTACT_CONFIRMATION_FROM_EMAIL || sender;
+  let confirmationEmailSent = false;
+
+  try {
+    const confirmationResponse = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: \`Bearer \${apiKey}\`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: confirmationSender,
+        to: [email],
+        subject: "We received your Redevella project inquiry",
+        text: "Hello " + (contact || company) + ",\n\n" +
+          "Thank you for contacting Redevella. We have received your project inquiry and brief.\n\n" +
+          (selectedPackage ? "Package of interest: " + selectedPackage.name + " — " + selectedPackage.priceLabel + " USD.\n\n" : "") +
+          "We will review the details and follow up with a written proposal covering the agreed scope, timing, and final price. This inquiry does not create a booking or request payment. No payment has been taken.\n\n" +
+          "You can reply to this email if you would like to add context.\n\nRedevella\n",
+      }),
+      cache: "no-store",
+    });
+    confirmationEmailSent = confirmationResponse.ok;
+  } catch {
+    // The inquiry has already reached Redevella; keep the success response and report the receipt-email result.
+  }
+
+  return NextResponse.json({ ok: true, confirmationEmailSent });
 }

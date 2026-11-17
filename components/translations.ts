@@ -1,4 +1,5 @@
-import type {Locale} from "@/components/language-provider";
+import type {SupportedLocale} from "@/lib/international";
+type Locale = SupportedLocale;
 
 // Human-readable first-pass translations. Have fluent speakers review these before paid campaigns.
 const messages: Record<string, Partial<Record<Locale,string>>> = {

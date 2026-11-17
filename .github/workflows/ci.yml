@@ -22,5 +22,7 @@ jobs:
         run: npm run lint
       - name: Check TypeScript
         run: npm run typecheck
+      - name: Check translation coverage
+        run: npm run check:translations
       - name: Build production app
         run: npm run build

@@ -82,3 +82,7 @@ Keep `main` stable. Create focused branches such as `feature/project-form` or `f
 - Configure the verified production origin, social images, and Search Console.
 - Review translations with fluent speakers and complete responsive, keyboard, screen-reader, contrast, and RTL testing.
 - Run the GitHub Actions checks and review their results before merging.
+
+## Proposal management
+
+See `docs/proposal-management-setup.md` for Supabase account setup, server-side environment variables, migration instructions, and security boundaries. The admin area requires an authenticated Supabase user whose email is in `ADMIN_EMAILS`. Projects and proposals are accessed through server-only service-role code; keep `SUPABASE_SERVICE_ROLE_KEY` private. Proposal links use high-entropy tokens and are read-only for clients. Payments and Stripe are not enabled. This milestone requires review and Supabase setup before use.

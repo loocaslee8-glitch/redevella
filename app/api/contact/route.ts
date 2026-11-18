@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCommercialPackage } from "@/lib/commercial";
+import { getServiceClient } from "@/lib/proposal-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -69,6 +70,21 @@ export async function POST(request: NextRequest) {
   }
   if (data.consent !== true) {
     return NextResponse.json({ error: "Please confirm consent before sending your inquiry." }, { status: 400 });
+  }
+
+  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    try {
+      const supabase = getServiceClient();
+      const { error } = await supabase.from("projects").insert({
+        client_name: contact || company,
+        client_email: email,
+        company,
+        inquiry: { brief, packageId, submittedAt: new Date().toISOString() },
+      });
+      if (error) return NextResponse.json({ error: "We could not save your inquiry. Please try again later." }, { status: 503 });
+    } catch {
+      return NextResponse.json({ error: "Project storage is unavailable. Please try again later." }, { status: 503 });
+    }
   }
 
   const apiKey = process.env.RESEND_API_KEY;

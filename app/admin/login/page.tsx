@@ -1,0 +1,20 @@
+"use client";
+
+import { useState } from "react";
+
+
+export default function AdminLogin() {
+  const [email,setEmail]=useState("");
+  const [password,setPassword]=useState("");
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+  async function submit(event:React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();setBusy(true);setError("");
+    const response=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password})});
+    const result=await response.json();
+    setBusy(false);
+    if(!response.ok){setError(result.error||"Sign-in failed.");return;}
+    window.location.assign("/admin");
+  }
+  return <main className="page-shell section-shell"><div className="page-kicker">REDEVELLA / PRIVATE ADMIN</div><h1 className="page-title">Admin sign in</h1><form onSubmit={submit} className="form-card" style={{maxWidth:520}}><label className="form-field"><span>Email</span><input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label className="form-field"><span>Password</span><input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>{error&&<p role="alert" className="form-error">{error}</p>}<button className="button button-dark" disabled={busy}>{busy?"Signing in…":"Sign in"}</button></form><p className="local-note">Access is restricted to the server-side ADMIN_EMAILS allowlist.</p></main>;
+}

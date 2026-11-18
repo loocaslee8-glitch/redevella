@@ -1,4 +1,3 @@
-/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
 # Proposal management and payment setup
 
 This guide covers Redevella's Supabase-backed inquiry/proposal workspace and the optional Stripe test-payment setup. The website stays on Netlify; Supabase stores private project/proposal/payment records and runs the payment Edge Functions.
@@ -13,7 +12,7 @@ The code supports a test-mode payment flow after the setup in this guide is comp
 4. The accepted proposal page offers a test-mode card checkout for the configured deposit. The amount is calculated from the proposal's saved total and deposit percentage, not from a value sent by the browser.
 5. After Stripe sends a valid signed webhook, Supabase records the payment as paid. The client can then open the remaining balance checkout. A browser redirect by itself never marks a payment as paid.
 
-This is not ready to collect real money. The migration and functions have not been applied/deployed to your Supabase project unless you have completed the setup below, and the Stripe/Supabase payment flow has not yet been end-to-end tested. The checkout function rejects keys that do not start with `sk_test_`, and the webhook rejects live-mode events. Do not replace those with live keys.
+This is not ready to collect real money. The payment migration has been applied to the Redevella Supabase project, and a Stripe test-mode webhook destination has been created. The checkout and webhook functions still need to be deployed and their secrets configured, and the Stripe/Supabase payment flow has not yet been end-to-end tested. Checkout accepts Stripe test keys only (`rk_test_` restricted keys are preferred; `sk_test_` keys also work), and the webhook rejects live-mode events. Do not replace these with live keys.
 
 The payment foundation currently records test payment status in Supabase and shows it on the client proposal page. It does not yet send payment-confirmation or receipt emails, show payment history in the admin dashboard, create invoices, or handle refunds/disputes. Those are follow-up features before a live payment launch.
 
@@ -54,9 +53,9 @@ In **Supabase → SQL Editor**, create a new query. Copy the complete contents o
 
 Do not run this migration before the two proposal migrations above. Do not create tables or policies by hand.
 
-### 2. Create or select a Stripe test environment
+### 2. Create or select a Stripe test environment and restricted key
 
-Sign in to Stripe and select a test sandbox/environment in the account picker. In its **Developers / API keys** area, reveal and copy its **secret test key** beginning `sk_test_`. The code requires this prefix. Keep the key private; do not paste it into chat, commit it, or add it to Netlify. Stripe test and live keys access separate data; [Stripe documents the key types and modes](https://docs.stripe.com/keys).
+Use the `Redevella sandbox` test environment in the Stripe account picker. In its **Developers / API keys** area, create a **restricted test key** with only **Checkout Sessions: Write** permission. Save the key beginning `rk_test_` directly in a password manager; do not paste it into chat, commit it, or add it to Netlify. The code also permits a test secret key beginning `sk_test_`, but the restricted key is preferred because it limits what the checkout function can do. Stripe test and live keys access separate data; [Stripe documents the key types and modes](https://docs.stripe.com/keys).
 
 If you do not have a Stripe account, account creation is needed before these test checkout steps. No paid purchase is needed for the code or test setup described here. You do not need to activate live payments or enter live payment details for this milestone.
 
@@ -65,7 +64,7 @@ If you do not have a Stripe account, account creation is needed before these tes
 In the same Stripe test environment, open **Workbench → Webhooks** and create an event destination:
 
 1. Choose **Your account** and the **Snapshot** payload format. The Redevella handler expects snapshot events with `data.object`.
-2. Select exactly `checkout.session.completed` and `checkout.session.expired`.
+2. Select `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, and `checkout.session.async_payment_failed`.
 3. Choose **Webhook endpoint** as the destination.
 4. Use this URL, replacing `<project-ref>` with the project reference from the Supabase URL (`https://<project-ref>.supabase.co`):
 
@@ -83,7 +82,7 @@ In the Supabase project, open **Edge Functions → Secrets** and add these three
 
 | Name | Value |
 | --- | --- |
-| `STRIPE_SECRET_KEY` | The Stripe **test** secret key beginning `sk_test_` |
+| `STRIPE_SECRET_KEY` | The Stripe **restricted test** key beginning `rk_test_` (Checkout Sessions: Write only) |
 | `STRIPE_WEBHOOK_SECRET` | The signing secret for the Stripe **test** webhook endpoint, beginning `whsec_` |
 | `REDEVELLA_SITE_URL` | The canonical HTTPS website origin, for example `https://redevella.netlify.app` (no trailing slash) |
 
@@ -123,11 +122,11 @@ Use an inquiry and proposal for an email address you control. Do not use a real 
 6. Confirm the balance option now appears, complete the second test checkout, and confirm the balance status changes after its webhook.
 7. In Stripe's test environment, confirm the test Checkout Sessions/events are present. In **Supabase → Edge Functions → Logs**, check the `stripe-webhook` function if status does not update. Never expose or send logs containing secrets.
 
-If checkout says the payment service is not configured, check the migration, function deployments, and exact secret names/values. If checkout starts but the page remains pending, check that the Stripe endpoint is in test mode, uses the right HTTPS URL and `whsec_` secret, and listens for both required snapshot event types. Stripe retries failed webhook deliveries; use its test Dashboard delivery history to inspect status and retry after fixing the cause.
+If checkout says the payment service is not configured, check the migration, function deployments, and exact secret names/values. If checkout starts but the page remains pending, check that the Stripe endpoint is in test mode, uses the right HTTPS URL and `whsec_` secret, and listens for all four listed snapshot event types. Stripe retries failed webhook deliveries; use its test Dashboard delivery history to inspect status and retry after fixing the cause.
 
 ## What a later live-payment milestone requires
 
-The system does **not** accept live payments today: `create-checkout` rejects a key unless it starts with `sk_test_`, and `stripe-webhook` rejects events unless `livemode` is false. Do not simply swap in live keys. Live processing would require a separate reviewed code change to deliberately allow live mode, plus a separate live webhook endpoint and secret, a live launch checklist, confirmation/receipt emails, admin payment visibility, and additional operational and legal review. None of those live steps are part of this setup.
+The system does **not** accept live payments today: `create-checkout` accepts only `rk_test_` or `sk_test_` keys, and `stripe-webhook` rejects events unless `livemode` is false. Do not simply swap in live keys. Live processing would require a separate reviewed code change to deliberately allow live mode, plus a separate live webhook endpoint and secret, a live launch checklist, confirmation/receipt emails, admin payment visibility, and additional operational and legal review. None of those live steps are part of this setup.
 
 ## Security boundaries
 

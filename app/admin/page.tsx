@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { getServiceClient } from "@/lib/proposal-server";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export const dynamic="force-dynamic";
 
 export default async function AdminDashboard() {
+ await requireAdmin();
  const supabase=getServiceClient();
  const {data:projects,error}=await supabase.from("projects").select("id,reference,client_name,client_email,company,status,created_at").order("created_at",{ascending:false}).limit(200);
  if(error) throw new Error("Could not load projects.");

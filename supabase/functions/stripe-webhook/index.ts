@@ -39,8 +39,10 @@ Deno.serve(async (request) => {
   if (!url || !serviceKey) return new Response("Webhook storage is not configured", { status: 503 });
   const db = createClient(url, serviceKey, { auth: { persistSession: false } });
 
-  if (event.type === "checkout.session.completed" && event.data?.object?.payment_status === "paid") {
-    const session = event.data.object;
+  const session = event.data?.object;
+  const successfulEvents = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded"]);
+
+  if (successfulEvents.has(event.type) && session?.payment_status === "paid") {
     const paymentId = session.metadata?.payment_id;
     const { data: payment, error } = await db.from("proposal_payments")
       .select("id,proposal_id,payment_type,amount_cents,currency,status")
@@ -62,8 +64,16 @@ Deno.serve(async (request) => {
     if (updateError) return new Response("Could not update payment status", { status: 500 });
   }
 
+  if (event.type === "checkout.session.async_payment_failed") {
+    const sessionId = session?.id;
+    if (typeof sessionId !== "string") return new Response("Invalid checkout session event", { status: 400 });
+    const { error } = await db.from("proposal_payments").update({ status: "failed", updated_at: new Date().toISOString() })
+      .eq("stripe_checkout_session_id", sessionId).eq("status", "pending");
+    if (error) return new Response("Could not record failed checkout", { status: 500 });
+  }
+
   if (event.type === "checkout.session.expired") {
-    const sessionId = event.data?.object?.id;
+    const sessionId = session?.id;
     if (typeof sessionId !== "string") return new Response("Invalid checkout session event", { status: 400 });
     const { error } = await db.from("proposal_payments").update({ status: "expired", updated_at: new Date().toISOString() })
       .eq("stripe_checkout_session_id", sessionId).eq("status", "pending");

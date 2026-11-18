@@ -1,6 +1,56 @@
 import { notFound } from "next/navigation";
 import { getPublicClient } from "@/lib/proposal-server";
 import ClientResponse from "./response";
-export const dynamic="force-dynamic";
-export default async function Proposal({params}:{params:Promise<{token:string}>}){const {token}=await params;if(!/^[A-Za-z0-9_-]{40,60}$/.test(token))notFound();const db=getPublicClient();const {data:p}=await db.rpc("get_client_proposal",{p_token:token});if(!p)notFound();const project=p.projects,deposit=Math.round(p.total_cents*p.deposit_percent/100);return <main className="page-shell section-shell proposal-public"><p className="page-kicker">REDEVELLA / PROPOSAL {project.reference} / VERSION {p.version}</p><h1 className="page-title">{p.overview}</h1><p className="page-lede">Prepared for {project.client_name} · {project.company}</p><section><h2>Scope</h2><ul>{p.scope.map((x:string,i:number)=><li key={i}>{x}</li>)}</ul></section><section><h2>Deliverables</h2><ul>{p.deliverables.map((x:string,i:number)=><li key={i}>{x}</li>)}</ul></section><section><h2>Exclusions and assumptions</h2><ul>{[...p.exclusions,...p.assumptions].map((x:string,i:number)=><li key={i}>{x}</li>)}</ul></section><section><h2>Timeline</h2><p>{p.timeline}</p></section><section><h2>Investment</h2><p>{"Total: $"+(p.total_cents/100).toFixed(2)+" USD"}</p><p>{"Deposit ("+p.deposit_percent+"%): $"+(deposit/100).toFixed(2)+" USD"}</p><p>{"Remaining balance before handover: $"+((p.total_cents-deposit)/100).toFixed(2)+" USD"}</p><p>Revision rounds: {p.revisions}</p></section><section><h2>Acceptance terms</h2><p>{p.acceptance_terms}</p></section><a className="button button-outline" href={"/api/proposal/"+token+"/pdf"}>Download proposal PDF</a>{p.status==="sent"&&<ClientResponse token={token}/>}<p className="local-note">Private read-only proposal link. This page is not editable.</p></main>}
 
+export const dynamic = "force-dynamic";
+
+export default async function Proposal({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
+  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) notFound();
+
+  const { data: proposal } = await getPublicClient().rpc("get_client_proposal", { p_token: token });
+  if (!proposal) notFound();
+
+  const project = proposal.projects;
+  const deposit = Math.round(proposal.total_cents * proposal.deposit_percent / 100);
+  const milestones = Array.isArray(proposal.milestones) ? proposal.milestones as string[] : [];
+
+  return (
+    <main className="page-shell section-shell proposal-public">
+      <p className="page-kicker">REDEVELLA / PROPOSAL {project.reference} / VERSION {proposal.version}</p>
+      <h1 className="page-title">{proposal.overview}</h1>
+      <p className="page-lede">Prepared for {project.client_name} · {project.company}</p>
+      <section>
+        <h2>Scope</h2>
+        <ul>{proposal.scope.map((item: string, index: number) => <li key={index}>{item}</li>)}</ul>
+      </section>
+      <section>
+        <h2>Deliverables</h2>
+        <ul>{proposal.deliverables.map((item: string, index: number) => <li key={index}>{item}</li>)}</ul>
+      </section>
+      <section>
+        <h2>Exclusions and assumptions</h2>
+        <ul>{[...proposal.exclusions, ...proposal.assumptions].map((item: string, index: number) => <li key={index}>{item}</li>)}</ul>
+      </section>
+      <section>
+        <h2>Estimated timeline</h2>
+        <p>{proposal.timeline}</p>
+        {milestones.length > 0 && <ul>{milestones.map((item, index) => <li key={index}>{item}</li>)}</ul>}
+      </section>
+      <section>
+        <h2>Investment</h2>
+        <p>{"Total: $" + (proposal.total_cents / 100).toFixed(2) + " USD"}</p>
+        <p>{"Deposit (" + proposal.deposit_percent + "%): $" + (deposit / 100).toFixed(2) + " USD"}</p>
+        <p>{"Remaining balance before handover: $" + ((proposal.total_cents - deposit) / 100).toFixed(2) + " USD"}</p>
+        <p>Revision rounds: {proposal.revisions}</p>
+      </section>
+      <section>
+        <h2>Acceptance terms</h2>
+        <p>{proposal.acceptance_terms}</p>
+      </section>
+      <a className="button button-outline" href={`/api/proposal/${token}/pdf`}>Download proposal PDF</a>
+      {proposal.status === "sent" && <ClientResponse token={token} />}
+      <p className="local-note">Private read-only proposal link. This page is not editable.</p>
+    </main>
+  );
+}

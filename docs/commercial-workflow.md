@@ -1,25 +1,28 @@
-# Commercial workflow foundation
+# Commercial workflow
 
-## Package inquiry
+## Inquiry and package selection
 
-The public pricing page is a starting-scope guide for $200, $400, and $600 USD packages. A visitor can select a package and carry that interest into the project inquiry. The server resolves the package ID from the shared catalog; it does not trust a submitted amount. Redevella receives the structured inquiry and the visitor gets a receipt email when the configured Resend sender is authorized to deliver to them.
+The public pricing page presents $200, $400, and $600 USD packages as starting points, not fixed commitments. Each package button opens the shared project inquiry with that package preselected. The visitor can review the selection before submitting; the package ID is resolved by the server from the shared catalog rather than trusting a submitted price.
 
-## Proposal workflow
+Inquiry submissions continue to use Resend for the Redevella notification and customer receipt. When the Supabase public URL and publishable key are configured, the validated inquiry is also saved as a private project record through a narrowly scoped database function.
 
-The intended workflow is:
+## Proposal and project workflow
 
-1. Receive and review the inquiry.
-2. Prepare a written proposal with deliverables, exclusions, timing, and the final price.
-3. Send the proposal for review.
-4. Record acceptance, decline, or expiry.
-5. Start payment only after the client accepts.
+1. Review new inquiries in the private admin dashboard.
+2. Update project status and private internal notes as work progresses.
+3. Prepare and save a proposal draft. The scope, deliverables, exclusions, assumptions, timeline, milestones, price, deposit percentage, revisions, and acceptance terms are editable for each project.
+4. Review the proposal and explicitly approve it before sending.
+5. The client receives a private proposal link. The same approved proposal data powers the webpage and downloadable PDF.
+6. Record the client's acceptance or decline through the proposal page. Acceptance updates the project status.
 
-The commercial library defines the initial proposal status transitions. Proposal records and status changes are not persisted yet; there is no admin interface or customer acceptance link in this foundation.
+Proposal versions and project records are stored in Supabase. Admin access is based on a trusted `app_metadata.redevella_admin` claim and row-level security. Public clients cannot directly query project tables; their proposal link only provides the approved proposal fields and the accept/decline action.
 
-## Payment foundation
+## Payment boundary
 
-The payment record uses integer USD cents and a small lifecycle status. No payment provider is connected, no checkout or payment endpoint is exposed, and no payment is collected by the inquiry flow. Future payment work should attach a provider reference to an accepted proposal, use signed provider webhooks for settlement status, and keep API credentials server-side.
+Proposal pricing includes a configurable deposit percentage, defaulting to 50%, with the remaining balance shown as due before handover. The current code contains payment status types only. No payment records, checkout endpoint, Stripe integration, webhook processing, receipt automation, or payment collection is active. Do not represent proposal acceptance as payment.
+
+The next payment milestone should use Stripe test mode first, attach payments to accepted proposal versions, verify signed webhook events, and keep all Stripe secrets server-side. Live charges should remain disabled until separately reviewed and explicitly authorized.
 
 ## Netlify and email setup
 
-Keep RESEND_API_KEY, CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL, and optional CONTACT_CONFIRMATION_FROM_EMAIL in Netlify's server-side environment variables. The customer receipt sender must be authorized by Resend to send to arbitrary customer addresses. The shared onboarding@resend.dev testing sender is limited to the Resend account owner and is not suitable for production customer receipts. No new purchase or paid provider account is required by this change.
+Keep `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, and optional `CONTACT_CONFIRMATION_FROM_EMAIL` in Netlify environment variables. The customer receipt sender must be authorized by Resend to send to arbitrary customer addresses. Resend's shared `onboarding@resend.dev` testing sender is limited to the Resend account owner and is not suitable for production customer receipts. No new purchase or paid provider account is required for the current inquiry and proposal workflow.

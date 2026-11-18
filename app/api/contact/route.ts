@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCommercialPackage } from "@/lib/commercial";
-import { getServiceClient } from "@/lib/proposal-server";
+import { getPublicClient } from "@/lib/proposal-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,14 +72,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Please confirm consent before sending your inquiry." }, { status: 400 });
   }
 
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if ((process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL) && (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)) {
     try {
-      const supabase = getServiceClient();
-      const { error } = await supabase.from("projects").insert({
-        client_name: contact || company,
-        client_email: email,
-        company,
-        inquiry: { brief, packageId, submittedAt: new Date().toISOString() },
+      const supabase = getPublicClient();
+      const { error } = await supabase.rpc("create_project_inquiry", {
+        p_client_name: contact || company,
+        p_client_email: email,
+        p_company: company,
+        p_inquiry: { brief, packageId, submittedAt: new Date().toISOString() },
       });
       if (error) return NextResponse.json({ error: "We could not save your inquiry. Please try again later." }, { status: 503 });
     } catch {
@@ -157,3 +157,4 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({ ok: true, confirmationEmailSent });
 }
+

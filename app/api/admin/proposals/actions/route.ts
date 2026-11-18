@@ -1,13 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-auth";
-import { getServiceClient } from "@/lib/proposal-server";
 
 export async function PATCH(request:Request) {
- await requireAdmin();
+ const db=await requireAdmin();
  const body=await request.json().catch(()=>null);
  if(!body||typeof body.id!=="string"||!["approve","send"].includes(body.action))return NextResponse.json({error:"Invalid action."},{status:400});
- const db=getServiceClient();
+
  const {data:p,error}=await db.from("proposals").select("*,projects(client_name,client_email,company,reference)").eq("id",body.id).single();
  if(error||!p)return NextResponse.json({error:"Proposal not found."},{status:404});
  if(body.action==="approve"){
@@ -29,3 +28,4 @@ export async function PATCH(request:Request) {
  await db.from("projects").update({status:"awaiting_acceptance"}).eq("id",p.project_id);
  return NextResponse.json({ok:true,status:"sent"});
 }
+

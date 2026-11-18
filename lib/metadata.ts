@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { translate } from "@/components/translations";
 import {
   DEFAULT_LOCALE,
   SUPPORTED_LOCALES,
@@ -51,16 +52,17 @@ export async function createPageMetadata({
 }: PageMetadataInput): Promise<Metadata> {
   const locale = await getRequestLocale();
   const alternates = createLocalizedAlternates(path, locale);
-  const canonical = alternates.canonical;
+  const localizedTitle = translate(locale, title);
+  const localizedDescription = translate(locale, description);
 
   return {
-    title,
-    description,
+    title: localizedTitle,
+    description: localizedDescription,
     alternates,
     openGraph: {
-      title,
-      description,
-      url: canonical,
+      title: localizedTitle,
+      description: localizedDescription,
+      url: alternates.canonical,
       siteName: "Redevella",
       type: "website",
     },
@@ -69,9 +71,14 @@ export async function createPageMetadata({
 
 export async function createRootMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
-  const title = "Redevella | International Website Development & Redesign";
-  const description =
-    "Website development, redesign, and practical digital improvements for businesses serving customers across markets.";
+  const title = translate(
+    locale,
+    "Redevella | International Website Development & Redesign",
+  );
+  const description = translate(
+    locale,
+    "Website development, redesign, and practical digital improvements for businesses serving customers across markets.",
+  );
   const alternates = createLocalizedAlternates("/", locale);
 
   return {

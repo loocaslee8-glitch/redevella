@@ -9,7 +9,7 @@ export async function requireAdmin() {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) throw new Error("Supabase authentication is not configured.");
   const client = createServerClient(url, key, {
-    cookies: { getAll: () => jar.getAll(), setAll: (values) => values.forEach(({ name, value, options }) => jar.set(name, value, options)) },
+    cookies: { getAll: () => jar.getAll(), setAll: (values: { name: string; value: string; options?: import("@supabase/ssr").CookieOptions }[]) => values.forEach(({ name, value, options }) => jar.set(name, value, options)) },
   });
   const { data: { user } } = await client.auth.getUser();
   if (!user || !isAdminEmail(user.email)) redirect("/admin/login");

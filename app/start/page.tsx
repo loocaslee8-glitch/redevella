@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/localized-link";
 import { getCommercialPackage } from "@/lib/commercial";
 import {ArrowLeft,ArrowRight,Copy,Download,Check} from "lucide-react";
 import {useLocale} from "@/components/language-provider";

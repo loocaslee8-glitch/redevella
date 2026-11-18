@@ -85,4 +85,5 @@ Keep `main` stable. Create focused branches such as `feature/project-form` or `f
 
 ## Proposal management
 
-See `docs/proposal-management-setup.md` for Supabase account setup, server-side environment variables, migration instructions, and security boundaries. The admin area requires an authenticated Supabase user whose email is in `ADMIN_EMAILS`. Projects and proposals are accessed through server-only service-role code; keep `SUPABASE_SERVICE_ROLE_KEY` private. Proposal links use high-entropy tokens and are read-only for clients. Payments and Stripe are not enabled. This milestone requires review and Supabase setup before use.
+See `docs/proposal-management-setup.md` for Supabase account setup, environment variables, migration instructions, and security boundaries. Admin access is controlled by a trusted Supabase `app_metadata.redevella_admin` claim and row-level security; no service-role key is required by the application. Client links use high-entropy tokens and narrowly scoped database functions. Payments and Stripe are not enabled. Apply and review the migrations before using the workspace.
+

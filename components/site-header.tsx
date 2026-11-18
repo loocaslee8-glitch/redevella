@@ -1,12 +1,25 @@
 "use client";
-import Link from "next/link";
 import {useState} from "react";
+import {usePathname} from "next/navigation";
 import {Menu,X,ArrowUpRight} from "lucide-react";
+import {LocalizedLink as Link} from "@/components/localized-link";
 import {useLocale} from "@/components/language-provider";
 import {LanguageSelector} from "@/components/language-selector";
+import {isLocalizedPublicPath,stripLocalePrefix} from "@/lib/international";
+
 export function SiteHeader(){
- const [open,setOpen]=useState(false);const {t}=useLocale();
- const links=[["/services",t("services")],["/pricing",t("Pricing")],["/work",t("work")],["/process",t("process")],["/about",t("about")],["/contact",t("contact")]];
+ const [open,setOpen]=useState(false);
+ const {t}=useLocale();
+ const pathname=usePathname()??"/";
+ const showLanguageSelector=isLocalizedPublicPath(stripLocalePrefix(pathname));
+ const links=[
+  ["/services",t("services")],
+  ["/pricing",t("Pricing")],
+  ["/work",t("work")],
+  ["/process",t("process")],
+  ["/about",t("about")],
+  ["/contact",t("contact")]
+ ];
  return <header className="site-header portal-header">
   <div className="portal-header-main">
    <div className="portal-header-inner">
@@ -15,7 +28,7 @@ export function SiteHeader(){
     <button className="menu-toggle" type="button" aria-label={open?"Close menu":"Open menu"} aria-expanded={open} aria-controls="mobile-site-navigation" onClick={()=>setOpen(v=>!v)}>{open?<X aria-hidden="true"/>:<Menu aria-hidden="true"/>}</button>
    </div>
   </div>
-  <div className="portal-language-bar"><div className="portal-language-inner"><span className="portal-language-label">{t("SELECT LANGUAGE")}</span><LanguageSelector/></div></div>
-  {open&&<nav className="mobile-nav" id="mobile-site-navigation" aria-label="Mobile navigation">{links.map(([href,label])=><Link key={href} href={href} onClick={()=>setOpen(false)}>{label}</Link>)}<LanguageSelector/><Link href="/start" onClick={()=>setOpen(false)}>{t("Start a project")}<ArrowUpRight size={15}/></Link></nav>}
+  {showLanguageSelector&&<div className="portal-language-bar"><div className="portal-language-inner"><span className="portal-language-label">{t("SELECT LANGUAGE")}</span><LanguageSelector/></div></div>}
+  {open&&<nav className="mobile-nav" id="mobile-site-navigation" aria-label="Mobile navigation">{links.map(([href,label])=><Link key={href} href={href} onClick={()=>setOpen(false)}>{label}</Link>)}{showLanguageSelector&&<LanguageSelector/>}<Link href="/start" onClick={()=>setOpen(false)}>{t("Start a project")}<ArrowUpRight size={15}/></Link></nav>}
  </header>;
 }

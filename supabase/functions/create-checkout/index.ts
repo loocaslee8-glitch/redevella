@@ -14,7 +14,9 @@ Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
   const stripeKey = Deno.env.get("STRIPE_SECRET_KEY") ?? "";
-  if (!stripeKey.startsWith("sk_test_")) return json({ error: "Stripe test mode is not configured." }, 503);
+  if (!stripeKey.startsWith("rk_test_") && !stripeKey.startsWith("sk_test_")) {
+    return json({ error: "Stripe test mode is not configured." }, 503);
+  }
 
   const body = await request.json().catch(() => null);
   const token = body?.proposalToken;
@@ -60,7 +62,6 @@ Deno.serve(async (request) => {
     "metadata[proposal_id]": proposal.id,
     "metadata[payment_type]": type,
     "line_items[0][quantity]": "1",
-    "payment_method_types[0]": "card",
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][unit_amount]": String(amount),
     "line_items[0][price_data][product_data][name]": `Redevella proposal ${proposal.projects.reference} — ${type}`,

@@ -85,5 +85,5 @@ Keep `main` stable. Create focused branches such as `feature/project-form` or `f
 
 ## Proposal management
 
-See `docs/proposal-management-setup.md` for Supabase account setup, environment variables, migration instructions, and security boundaries. Admin access is controlled by a trusted Supabase `app_metadata.redevella_admin` claim and row-level security; no service-role key is required by the application. Client links use high-entropy tokens and narrowly scoped database functions. Payments and Stripe are not enabled. Apply and review the migrations before using the workspace.
+See `docs/proposal-management-setup.md` for Supabase account setup, environment variables, migration instructions, and security boundaries. Admin access is controlled by a trusted Supabase `app_metadata.redevella_admin` claim and row-level security; Netlify never needs a service-role key. The optional Stripe test foundation uses private Supabase Edge Functions and test-only credentials, with verified webhooks and payment records. Live payments remain disabled. Apply and review the relevant migrations before using the workspace.
 

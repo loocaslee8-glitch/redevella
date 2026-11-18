@@ -11,6 +11,7 @@ The proposal workspace uses Supabase Auth and Postgres. The Free tier currently 
 3. Apply migrations in order in **Supabase → SQL Editor**:
    - `supabase/migrations/202611170001_proposal_management.sql`
    - `supabase/migrations/202611180001_rls_public_access.sql`
+   - `supabase/migrations/202611190001_test_payments.sql` (only when you are ready to set up the payment test environment)
 4. Create your user in **Authentication → Users** if it does not exist. Then run the following SQL in the SQL Editor to give the exact user an administrator claim (replace the email only if needed):
 
    ```sql
@@ -31,8 +32,12 @@ No `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, or `ADMIN_EMAILS` variable is ne
 - Anonymous visitors cannot select or modify project/proposal tables. They can submit validated inquiries through `create_project_inquiry`, look up a proposal with its opaque token through `get_client_proposal`, and record one accept/decline response through `respond_to_client_proposal`.
 - Proposal access tokens are high entropy; only SHA-256 token hashes are stored. Sent proposals are read-only to clients. Admin changes should be saved as a new version after sending.
 - Inquiry storage requires the two public Supabase variables. If they are not configured, the endpoint retains the existing Resend behavior without storing a project record.
-- Stripe, live payments, and payment webhooks are not enabled in this milestone.
+- The payment foundation uses Supabase Edge Functions, leaving Netlify and the inquiry/Resend flow unchanged. The functions use Supabase's injected server-only secret key; do not copy it to Netlify or the browser.
+- No Stripe account or secrets are required for the website, inquiry flow, or proposal workflow. To enable test checkout later, first create a Stripe account and use only its test-mode secret key (`sk_test_...`). In **Supabase → Edge Functions → Secrets**, set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (the signing secret from a Stripe test-mode webhook endpoint), and `REDEVELLA_SITE_URL` (the exact HTTPS website origin). Never paste keys into chat, commit them, or add them to Netlify.
+- Deploy `create-checkout` and `stripe-webhook` to the same Supabase project after reviewing this pull request. In the Stripe test-mode dashboard, configure a webhook destination at `https://<project-ref>.supabase.co/functions/v1/stripe-webhook` for `checkout.session.completed` and `checkout.session.expired`. Configure test mode only. The code rejects live-mode secret keys and events; it does not enable live payment collection.
+- Before enabling test checkout, apply `202611190001_test_payments.sql`. It creates private payment/event records and a narrowly scoped RPC that returns payment status only for an accepted proposal link. No live payment is created by this migration.
+- The client page displays test-mode payment status and offers a deposit only after acceptance; the remaining balance is available after the deposit is recorded as paid. Stripe webhook confirmation is the source of payment status, not the browser redirect.
 
 ## Validation after setup
 
-After applying the migrations and setting the environment, sign in at `/admin/login`, submit a test inquiry, confirm it appears in the private dashboard, create and approve a test proposal, and verify its client page and PDF from the generated link. Use a test client address you control and remove test records when finished. Do not send a proposal to a real client until it has been manually approved.
+After applying the existing proposal migrations and setting the Supabase public environment values, sign in at `/admin/login`, submit a test inquiry, confirm it appears in the private dashboard, create and approve a test proposal, and verify its client page and PDF from the generated link. Inquiry submission and Resend delivery remain independent from payment setup. For the payment test, apply the payment migration, deploy the two Edge Functions, configure test-only Stripe secrets and webhook events, accept a test proposal, complete checkout with Stripe's test card, then confirm the webhook-updated status before trying the balance. Never use a real card or a live Stripe key during this milestone.

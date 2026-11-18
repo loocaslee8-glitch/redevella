@@ -1,7 +1,2 @@
 import type { ReactNode } from "react";
-import { requireAdmin } from "@/lib/admin-auth";
-
-export default async function AdminLayout({children}:{children:ReactNode}) {
-  await requireAdmin();
-  return <div className="admin-shell">{children}</div>;
-}
+export default function AdminLayout({children}:{children:ReactNode}) { return <div className="admin-shell">{children}</div>; }

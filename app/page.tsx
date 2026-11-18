@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/localized-link";
 import {ArrowRight,BookOpen,ClipboardList,Globe2,PanelsTopLeft} from "lucide-react";
 import {useLocale} from "@/components/language-provider";
 

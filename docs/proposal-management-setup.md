@@ -1,43 +1,139 @@
-# Proposal management setup
+/opt/homebrew/Library/Homebrew/cmd/shellenv.sh: line 18: /bin/ps: Operation not permitted
+# Proposal management and payment setup
 
-The proposal workspace uses Supabase Auth and Postgres. The Free tier currently includes a Postgres project, Auth for up to 50,000 monthly active users, 500 MB of database storage, and 1 GB of file storage at $0/month. Free projects may pause after a week of inactivity and do not include automatic backups. Review [current Supabase pricing](https://supabase.com/pricing) before production use.
+This guide covers Redevella's Supabase-backed inquiry/proposal workspace and the optional Stripe test-payment setup. The website stays on Netlify; Supabase stores private project/proposal/payment records and runs the payment Edge Functions.
 
-## Supabase setup
+## What is ready today
 
-1. In Supabase, open **Project Settings → API Keys** and copy the Project URL and the **publishable** key (`sb_publishable_...`). The legacy anon key is also supported. Do not use or provide the `service_role`/secret key to this app.
-2. In Netlify, add these as site environment variables, available to builds and functions:
-   - `NEXT_PUBLIC_SUPABASE_URL` — the Project URL.
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — the publishable key (or use `NEXT_PUBLIC_SUPABASE_ANON_KEY` for the legacy anon key).
-3. Apply migrations in order in **Supabase → SQL Editor**:
-   - `supabase/migrations/202611170001_proposal_management.sql`
-   - `supabase/migrations/202611180001_rls_public_access.sql`
-   - `supabase/migrations/202611190001_test_payments.sql` (only when you are ready to set up the payment test environment)
-4. Create your user in **Authentication → Users** if it does not exist. Then run the following SQL in the SQL Editor to give the exact user an administrator claim (replace the email only if needed):
+The code supports a test-mode payment flow after the setup in this guide is complete:
 
-   ```sql
-   update auth.users
-   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"redevella_admin": true}'::jsonb
-   where lower(email) = lower('loocaslee8@gmail.com');
+1. An inquiry is saved as a private Supabase project while the existing Resend notification and customer email continue to run.
+2. You review the inquiry, edit the proposal, and manually approve and send it.
+3. The client reviews the private proposal webpage/PDF and accepts it.
+4. The accepted proposal page offers a test-mode card checkout for the configured deposit. The amount is calculated from the proposal's saved total and deposit percentage, not from a value sent by the browser.
+5. After Stripe sends a valid signed webhook, Supabase records the payment as paid. The client can then open the remaining balance checkout. A browser redirect by itself never marks a payment as paid.
+
+This is not ready to collect real money. The migration and functions have not been applied/deployed to your Supabase project unless you have completed the setup below, and the Stripe/Supabase payment flow has not yet been end-to-end tested. The checkout function rejects keys that do not start with `sk_test_`, and the webhook rejects live-mode events. Do not replace those with live keys.
+
+The payment foundation currently records test payment status in Supabase and shows it on the client proposal page. It does not yet send payment-confirmation or receipt emails, show payment history in the admin dashboard, create invoices, or handle refunds/disputes. Those are follow-up features before a live payment launch.
+
+## Existing Supabase and Netlify setup
+
+The inquiry/proposal system uses Supabase Auth, Postgres, row-level security, and narrowly scoped database functions. The current public Supabase URL and publishable key belong in Netlify:
+
+- `NEXT_PUBLIC_SUPABASE_URL` — your Supabase project URL.
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` — the `sb_publishable_...` key. The legacy anon key variable is also supported.
+- `NEXT_PUBLIC_SITE_URL` — the canonical Redevella site origin used for links, if configured.
+
+Keep the existing Resend variables server-side in Netlify: `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`, and optional `CONTACT_CONFIRMATION_FROM_EMAIL`. The payment work does not replace or change the inquiry/Resend flow.
+
+Do not add a Supabase service-role/secret key or any Stripe secret to Netlify. Supabase Edge Functions receive Supabase's server-only key from the platform environment; this code reads the default `SUPABASE_SECRET_KEYS` entry (or the legacy injected `SUPABASE_SERVICE_ROLE_KEY`) inside the Edge Function only. [Supabase explains the injected keys and secret handling here](https://supabase.com/docs/guides/functions/secrets).
+
+If setting up the project from scratch, configure the public variables above and apply the existing migrations in order in **Supabase → SQL Editor**:
+
+1. [`202611170001_proposal_management.sql`](../supabase/migrations/202611170001_proposal_management.sql)
+2. [`202611180001_rls_public_access.sql`](../supabase/migrations/202611180001_rls_public_access.sql)
+
+The user `loocaslee8@gmail.com` also needs the trusted admin claim. In **Supabase → Authentication → Users**, confirm the user exists. Then run this SQL in the SQL Editor and sign out/in so Supabase issues a fresh admin session:
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"redevella_admin": true}'::jsonb
+where lower(email) = lower('loocaslee8@gmail.com');
+```
+
+Admin authorization is checked in the app and by Postgres row-level security. Do not set the admin flag in editable user metadata.
+
+## Enable Stripe test payments
+
+You can leave payments unconfigured and continue using inquiries and proposals. To test checkout, complete these steps in order. Test-mode transactions simulate payment behavior and do not transfer real funds. [Stripe's test guidance](https://docs.stripe.com/testing) says to use test API keys and test card details only.
+
+### 1. Apply the payment database migration
+
+In **Supabase → SQL Editor**, create a new query. Copy the complete contents of [`202611190001_test_payments.sql`](../supabase/migrations/202611190001_test_payments.sql) from this repository, run it, and confirm the query succeeds. This creates private payment records, webhook event records, and a narrowly scoped function that exposes only payment status for an accepted proposal link. It does not create a payment or contact Stripe.
+
+Do not run this migration before the two proposal migrations above. Do not create tables or policies by hand.
+
+### 2. Create or select a Stripe test environment
+
+Sign in to Stripe and select a test sandbox/environment in the account picker. In its **Developers / API keys** area, reveal and copy its **secret test key** beginning `sk_test_`. The code requires this prefix. Keep the key private; do not paste it into chat, commit it, or add it to Netlify. Stripe test and live keys access separate data; [Stripe documents the key types and modes](https://docs.stripe.com/keys).
+
+If you do not have a Stripe account, account creation is needed before these test checkout steps. No paid purchase is needed for the code or test setup described here. You do not need to activate live payments or enter live payment details for this milestone.
+
+### 3. Create the test webhook destination
+
+In the same Stripe test environment, open **Workbench → Webhooks** and create an event destination:
+
+1. Choose **Your account** and the **Snapshot** payload format. The Redevella handler expects snapshot events with `data.object`.
+2. Select exactly `checkout.session.completed` and `checkout.session.expired`.
+3. Choose **Webhook endpoint** as the destination.
+4. Use this URL, replacing `<project-ref>` with the project reference from the Supabase URL (`https://<project-ref>.supabase.co`):
+
+   ```text
+   https://<project-ref>.supabase.co/functions/v1/stripe-webhook
    ```
 
-   `app_metadata` is server-managed. Do not put this flag in user-editable metadata. The user must sign out and sign back in after the claim is set so a fresh session token includes it.
-5. Set the existing Resend variables as needed: `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_FROM_EMAIL`. `CONTACT_CONFIRMATION_FROM_EMAIL` is optional. Inquiry email and the client receipt continue to use Resend.
-6. Set `NEXT_PUBLIC_SITE_URL` to the verified website origin for proposal email links.
+5. Save the endpoint and reveal its signing secret beginning `whsec_`. This secret is different from the Stripe API key. Keep it private. Stripe requires a publicly reachable HTTPS endpoint and uses the endpoint's signing secret to authenticate webhook requests; see [Stripe's webhook setup guide](https://docs.stripe.com/webhooks).
 
-No `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`, or `ADMIN_EMAILS` variable is needed. The app uses an authenticated admin session and database row-level security for private records. Public inquiry insertion and client proposal access are limited to specific database functions. Client pages and PDFs receive only proposal data and basic client display fields; internal project notes are excluded.
+Do not use a live-mode webhook endpoint or its signing secret.
 
-## Security and operations
+### 4. Save the Edge Function secrets in Supabase
 
-- Admin authorization is checked in the server and enforced again by Postgres RLS using the trusted `app_metadata.redevella_admin` claim.
-- Anonymous visitors cannot select or modify project/proposal tables. They can submit validated inquiries through `create_project_inquiry`, look up a proposal with its opaque token through `get_client_proposal`, and record one accept/decline response through `respond_to_client_proposal`.
-- Proposal access tokens are high entropy; only SHA-256 token hashes are stored. Sent proposals are read-only to clients. Admin changes should be saved as a new version after sending.
-- Inquiry storage requires the two public Supabase variables. If they are not configured, the endpoint retains the existing Resend behavior without storing a project record.
-- The payment foundation uses Supabase Edge Functions, leaving Netlify and the inquiry/Resend flow unchanged. The functions use Supabase's injected server-only secret key; do not copy it to Netlify or the browser.
-- No Stripe account or secrets are required for the website, inquiry flow, or proposal workflow. To enable test checkout later, first create a Stripe account and use only its test-mode secret key (`sk_test_...`). In **Supabase → Edge Functions → Secrets**, set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (the signing secret from a Stripe test-mode webhook endpoint), and `REDEVELLA_SITE_URL` (the exact HTTPS website origin). Never paste keys into chat, commit them, or add them to Netlify.
-- Deploy `create-checkout` and `stripe-webhook` to the same Supabase project after reviewing this pull request. In the Stripe test-mode dashboard, configure a webhook destination at `https://<project-ref>.supabase.co/functions/v1/stripe-webhook` for `checkout.session.completed` and `checkout.session.expired`. Configure test mode only. The code rejects live-mode secret keys and events; it does not enable live payment collection.
-- Before enabling test checkout, apply `202611190001_test_payments.sql`. It creates private payment/event records and a narrowly scoped RPC that returns payment status only for an accepted proposal link. No live payment is created by this migration.
-- The client page displays test-mode payment status and offers a deposit only after acceptance; the remaining balance is available after the deposit is recorded as paid. Stripe webhook confirmation is the source of payment status, not the browser redirect.
+In the Supabase project, open **Edge Functions → Secrets** and add these three values:
 
-## Validation after setup
+| Name | Value |
+| --- | --- |
+| `STRIPE_SECRET_KEY` | The Stripe **test** secret key beginning `sk_test_` |
+| `STRIPE_WEBHOOK_SECRET` | The signing secret for the Stripe **test** webhook endpoint, beginning `whsec_` |
+| `REDEVELLA_SITE_URL` | The canonical HTTPS website origin, for example `https://redevella.netlify.app` (no trailing slash) |
 
-After applying the existing proposal migrations and setting the Supabase public environment values, sign in at `/admin/login`, submit a test inquiry, confirm it appears in the private dashboard, create and approve a test proposal, and verify its client page and PDF from the generated link. Inquiry submission and Resend delivery remain independent from payment setup. For the payment test, apply the payment migration, deploy the two Edge Functions, configure test-only Stripe secrets and webhook events, accept a test proposal, complete checkout with Stripe's test card, then confirm the webhook-updated status before trying the balance. Never use a real card or a live Stripe key during this milestone.
+Use the exact site origin that clients should return to after checkout. If Redevella uses a verified custom domain, use that origin instead. Never add these values to `NEXT_PUBLIC_` variables or Netlify. Supabase reserves the `SUPABASE_` prefix for its own injected values.
+
+### 5. Deploy the two functions from this repository
+
+Deploy the repository versions of both functions so the deployed code matches the reviewed changes. The Supabase Dashboard editor is not recommended for this step because edits made there are not tracked in Git.
+
+On macOS, install the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) if needed:
+
+```sh
+brew install supabase/tap/supabase
+```
+
+Open Terminal in a local checkout of the merged `redevella` repository. Then sign in to the CLI, replace `<project-ref>` with the reference from your Supabase URL, and deploy each function:
+
+```sh
+supabase login
+supabase functions deploy create-checkout --project-ref <project-ref>
+supabase functions deploy stripe-webhook --project-ref <project-ref>
+```
+
+The checked-in [`supabase/config.toml`](../supabase/config.toml) configures both functions for `verify_jwt = false`: Stripe cannot provide a Supabase user JWT to the webhook, and the checkout request is authorized by its high-entropy proposal token plus a server-side accepted-proposal check. The webhook still verifies Stripe's signature on the raw request body. Do not remove the signature check or publish the Supabase secret key.
+
+Supabase's current CLI instructions are in its [function deployment guide](https://supabase.com/docs/guides/functions/deploy). The deployment destination is Supabase; the public Redevella website continues to use Netlify.
+
+### 6. Test the whole flow without real card details
+
+Use an inquiry and proposal for an email address you control. Do not use a real client's proposal for this test.
+
+1. Submit a test inquiry and verify it still appears in `/admin` and the existing Resend messages arrive as expected.
+2. In `/admin`, create a proposal with a test price and payment split, review it, approve it, and send it to your own email.
+3. Open the private proposal link and accept the proposal. The page refreshes and reveals its test-mode payment panel.
+4. Click **Pay deposit**. Stripe Checkout should identify the test environment; enter `4242 4242 4242 4242`, any future expiry date, and any three-digit CVC. These are Stripe test details, not a real card. [Stripe's interactive testing instructions](https://docs.stripe.com/testing#how-to-use-test-cards) describe the test card fields.
+5. Complete checkout. The return page alone does not confirm payment. Wait briefly, refresh the proposal page, and confirm the deposit shows **paid** after the webhook is delivered.
+6. Confirm the balance option now appears, complete the second test checkout, and confirm the balance status changes after its webhook.
+7. In Stripe's test environment, confirm the test Checkout Sessions/events are present. In **Supabase → Edge Functions → Logs**, check the `stripe-webhook` function if status does not update. Never expose or send logs containing secrets.
+
+If checkout says the payment service is not configured, check the migration, function deployments, and exact secret names/values. If checkout starts but the page remains pending, check that the Stripe endpoint is in test mode, uses the right HTTPS URL and `whsec_` secret, and listens for both required snapshot event types. Stripe retries failed webhook deliveries; use its test Dashboard delivery history to inspect status and retry after fixing the cause.
+
+## What a later live-payment milestone requires
+
+The system does **not** accept live payments today: `create-checkout` rejects a key unless it starts with `sk_test_`, and `stripe-webhook` rejects events unless `livemode` is false. Do not simply swap in live keys. Live processing would require a separate reviewed code change to deliberately allow live mode, plus a separate live webhook endpoint and secret, a live launch checklist, confirmation/receipt emails, admin payment visibility, and additional operational and legal review. None of those live steps are part of this setup.
+
+## Security boundaries
+
+- Admin access uses the trusted `app_metadata.redevella_admin` claim and database row-level security.
+- Client proposal URLs contain high-entropy tokens; only token hashes are stored. Public proposal functions do not expose internal project notes or payment provider identifiers.
+- Payment tables deny direct `anon` and `authenticated` table access. The status RPC returns only payment type, amount, status, and paid time for the matching accepted proposal link.
+- Checkout amounts and proposal acceptance are checked server-side. The browser cannot choose an amount or mark a payment paid.
+- Stripe API and webhook secrets, and Supabase privileged keys, stay in Supabase Edge Function secrets/runtime. They must never be exposed to the browser, Netlify, source control, or chat.
+- Inquiry submission and Resend email delivery do not depend on Stripe being configured.

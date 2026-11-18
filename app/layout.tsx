@@ -1,41 +1,34 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 import "./portal.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { LanguageProvider } from "@/components/language-provider";
-import { getSiteUrl } from "@/lib/site";
+import { createRootMetadata } from "@/lib/metadata";
+import {
+  DEFAULT_LOCALE,
+  getTextDirection,
+  isSupportedLocale,
+} from "@/lib/international";
 
-const siteUrl = getSiteUrl();
+export async function generateMetadata(): Promise<Metadata> {
+  return createRootMetadata();
+}
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Redevella | International Website Development & Redesign",
-    template: "%s | Redevella",
-  },
-  description:
-    "Website development, redesign, and practical digital improvements for businesses serving customers across markets.",
-  applicationName: "Redevella",
-  alternates: { canonical: "/" },
-  robots: { index: true, follow: true },
-  openGraph: {
-    title: "Redevella | International Website Development & Redesign",
-    description:
-      "Clear, practical websites for businesses ready to improve their online presence.",
-    type: "website",
-    siteName: "Redevella",
-    url: siteUrl,
-  },
-};
-
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const requestLocale = (await headers()).get("x-redevella-locale");
+  const initialLocale =
+    requestLocale && isSupportedLocale(requestLocale)
+      ? requestLocale
+      : DEFAULT_LOCALE;
+
   return (
-    <html lang="en">
+    <html lang={initialLocale} dir={getTextDirection(initialLocale)}>
       <body>
-        <LanguageProvider>
+        <LanguageProvider initialLocale={initialLocale}>
           <a className="skip-link" href="#main-content">
             Skip to content
           </a>

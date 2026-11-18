@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
 import {
   DEFAULT_LOCALE,
   getLocalizedPath,
@@ -10,8 +11,60 @@ import {
 const LOCALE_COOKIE = "redevella-locale";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+
+  // Keep the existing Supabase-backed admin authentication boundary intact.
+  if (pathname.startsWith("/admin")) {
+    if (pathname === "/admin/login") {
+      return NextResponse.next();
+    }
+
+    const url =
+      process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+    const key =
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!url || !key) {
+      return NextResponse.redirect(
+        new URL("/admin/login?setup=required", request.url),
+      );
+    }
+
+    let response = NextResponse.next({ request });
+    const supabase = createServerClient(url, key, {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll(
+          cookies: {
+            name: string;
+            value: string;
+            options?: import("@supabase/ssr").CookieOptions;
+          }[],
+        ) {
+          cookies.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          cookies.forEach(({ name, value, options }) =>
+            response.cookies.set(name, value, options),
+          );
+        },
+      },
+    });
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user || user.app_metadata?.redevella_admin !== true) {
+      const login = new URL("/admin/login", request.url);
+      login.searchParams.set("next", pathname);
+      return NextResponse.redirect(login);
+    }
+
+    return response;
+  }
+
   const firstSegment = pathname.split("/")[1] ?? "";
 
   if (isSupportedLocale(firstSegment)) {
@@ -51,14 +104,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(destination);
   }
 
-  const requestHeaders = new Headers(request.headers);
-  const savedLocale = request.cookies.get(LOCALE_COOKIE)?.value;
-  requestHeaders.set(
-    "x-redevella-locale",
-    savedLocale && isSupportedLocale(savedLocale) ? savedLocale : DEFAULT_LOCALE,
-  );
-
-  return NextResponse.next({ request: { headers: requestHeaders } });
+  return NextResponse.next();
 }
 
 export const config = {

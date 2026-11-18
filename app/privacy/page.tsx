@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/components/localized-link";
 import {useLocale} from "@/components/language-provider";
 
 export default function Privacy() {

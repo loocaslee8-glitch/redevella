@@ -1,4 +1,3 @@
-"use server";
 import { createHash } from "node:crypto";
 import { notFound } from "next/navigation";
 import { getServiceClient } from "@/lib/proposal-server";

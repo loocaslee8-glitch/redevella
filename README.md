@@ -26,12 +26,14 @@ An international-minded website development and redevelopment studio website. Th
 - `npm run start` — production server
 - `npm run lint` — lint
 - `npm run typecheck` — TypeScript checks
+- `npm run check:translations` — translation catalog coverage check
 
 ## Structure
 
 - `app/` — routes, page layouts, metadata routes, and global styles
-- `components/` — shared navigation, language provider, selector, and translations
-- `lib/international.ts` — locale-aware number, currency, date, and text-direction utilities
+- `components/` — shared navigation, locale-aware links, language provider, selector, and translations
+- `lib/international.ts` — supported locales, localized public paths, locale-aware number/currency/date formatting, and text direction
+- `middleware.ts` — locale-prefixed public routing and saved language preference
 - `lib/site.ts` — shared canonical site origin
 - `lib/metadata.ts` — reusable route-specific SEO metadata
 - `.github/workflows/ci.yml` — automated lint, typecheck, and production-build checks
@@ -57,13 +59,15 @@ The shared locale registry and formatting helpers live in `lib/international.ts`
 
 A translation-coverage check validates that each catalog entry has a non-empty value for all five non-English locales. This checks presence only; it cannot assess grammar, cultural suitability, terminology, or legal accuracy. All translations remain first drafts and need fluent-speaker review.
 
-Language selection is currently client-side and stored in the visitor's browser. It does not yet create locale-specific URLs, server-rendered translations, or `hreflang` alternates, so search engines should not be assumed to index six distinct language versions. The full site, form validation and messages, legal content, and RTL layouts still need language-by-language QA before international campaigns. Phone and address fields also need purpose-built international handling before being collected for live submissions.
+The public marketing routes now use locale-prefixed URLs (`/en`, `/pt`, `/es`, `/ar`, `/de`, and `/fr`). Middleware redirects unprefixed public URLs to the selected locale, rewrites localized requests to the existing App Router pages, and stores the selected locale in a first-party HTTP-only cookie. Internal marketing links preserve the active locale. The server-rendered document language and text direction follow the route locale. Page metadata emits locale-specific canonical URLs and `hreflang` alternates, and the sitemap lists each public route in all six locales. Admin, API, and private proposal routes remain outside the localized public route set and are disallowed in `robots.txt`.
+
+The translation catalog contains first-pass copy for the six interface languages. Untranslated keys continue to fall back to their English source text. The automated coverage check verifies catalog completeness only; it cannot assess grammar, cultural suitability, terminology, or legal accuracy. The full site, form validation and messages, legal content, and Arabic RTL layouts still need fluent-speaker and browser QA before international campaigns. Phone and address fields also need purpose-built international handling before being collected for live submissions.
 
 ## SEO and deployment configuration
 
 The site uses route-specific titles, descriptions, canonical URLs, and Open Graph metadata. `robots.txt` and `sitemap.xml` share the same canonical-origin helper so their URLs remain consistent. Set `NEXT_PUBLIC_SITE_URL` to the verified production HTTPS origin after a custom domain is purchased and connected; until then, `https://redevella.netlify.app` is the fallback.
 
-A verified social preview image, localized URL strategy, and Search Console verification remain launch tasks. Do not add `hreflang` until each locale has its own stable, crawlable URL and reviewed content.
+A verified social preview image and Search Console verification remain launch tasks. Verify the localized redirects, canonical URLs, `hreflang` output, and sitemap on the deployed Netlify preview before merging. Do not add `hreflang` until each locale has its own stable, crawlable URL and reviewed content.
 
 ## Portfolio and claims
 

@@ -1,11 +1,13 @@
 import { createPageMetadata } from "@/lib/metadata";
 
-export const metadata = createPageMetadata({
-  title: "Contact Redevella",
-  description:
-    "Get in touch with Redevella about website development, redesign, and practical improvements for your business.",
-  path: "/contact",
-});
+export async function generateMetadata() {
+  return createPageMetadata({
+    title: "Contact Redevella",
+    description:
+      "Get in touch with Redevella about website development, redesign, and practical improvements for your business.",
+    path: "/contact",
+  });
+}
 
 export default function ContactLayout({
   children,

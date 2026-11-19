@@ -27,20 +27,21 @@ An international-minded website development and redevelopment studio website. Th
 - `npm run lint` — lint
 - `npm run typecheck` — TypeScript checks
 - `npm run check:translations` — translation catalog coverage check
+- `npm run check:page-landmarks` — ensure the root layout owns the single main landmark
 
 ## Structure
 
 - `app/` — routes, page layouts, metadata routes, and global styles
-- `components/` — shared navigation, locale-aware links, language provider, selector, and translations
+- `components/` — shared navigation, locale-aware links, skip link, language provider, selector, and translations
 - `lib/international.ts` — supported locales, localized public paths, locale-aware number/currency/date formatting, and text direction
 - `middleware.ts` — locale-prefixed public routing and saved language preference
 - `lib/site.ts` — shared canonical site origin
 - `lib/metadata.ts` — reusable route-specific SEO metadata
-- `.github/workflows/ci.yml` — automated lint, typecheck, and production-build checks
+- `.github/workflows/ci.yml` — automated lint, typecheck, translation, landmark, and production-build checks
 
 ## Project inquiry form
 
-The eight-step form sends a structured project brief to the configured Redevella inbox through a server-side Resend API route. It uses the visitor's email as the reply-to address. The website does not save inquiry submissions to its own application database.
+The eight-step form sends a structured project brief to the configured Redevella inbox through a server-side Resend API route and uses the visitor's email as the reply-to address. When the Supabase URL and publishable (or legacy anon) key are configured, the API also stores a private project record through the `create_project_inquiry` RPC for the admin workspace. Without Supabase configuration, inquiries are email-only and are not persisted in the application database. Actual delivery and persistence depend on the corresponding provider configuration and have not been verified from this repository alone.
 
 Configure these server-only variables in Netlify (or `.env.local` for local development):
 
@@ -49,7 +50,7 @@ Configure these server-only variables in Netlify (or `.env.local` for local deve
 - `CONTACT_CONFIRMATION_FROM_EMAIL` — optional customer receipt sender; configure a Resend-verified sender for delivery to customers
 - `RESEND_API_KEY` — a Resend API key
 
-Keep all three values server-side; never use a `NEXT_PUBLIC_` prefix or commit the API key. Resend's shared `onboarding@resend.dev` sender is for testing and can deliver only to the email address associated with the Resend account. Confirm that the account-owner email matches the configured recipient before testing delivery. Sending from a Redevella-branded address or delivering to other recipients requires a domain you control and have verified with Resend.
+Keep all four values server-side; never use a `NEXT_PUBLIC_` prefix or commit the API key. Resend's shared `onboarding@resend.dev` sender is for testing and can deliver only to the email address associated with the Resend account. Confirm that the account-owner email matches the configured recipient before testing delivery. Sending from a Redevella-branded address or delivering to other recipients requires a domain you control and have verified with Resend.
 
 The route includes server-side validation, same-origin checks, a request-size limit, explicit consent validation, and a honeypot. These are baseline controls, not a complete anti-abuse solution; add durable rate limiting and abuse monitoring before actively promoting the form. A basic privacy notice is available at `/privacy`; review it for the jurisdictions where you operate.
 
@@ -80,11 +81,12 @@ Keep `main` stable. Create focused branches such as `feature/project-form` or `f
 ## Before launch
 
 - Purchase and connect a Redevella domain; availability and trademark status have not been verified.
-- Create/configure the Resend account, store the API key as a Netlify secret, and test delivery to the account-owner inbox.
+- Configure the Resend API key and sender/recipient variables as Netlify server-side environment variables, then test delivery to the account-owner inbox.
 - Before sending from a Redevella-branded address or to other recipients, verify a domain you control with Resend and update the sender address.
 - Add durable rate limiting/abuse monitoring and review privacy, terms, and cookie disclosures for applicable markets before actively promoting the form.
 - Configure the verified production origin, social images, and Search Console.
 - Review translations with fluent speakers and complete responsive, keyboard, screen-reader, contrast, and RTL testing.
+- Confirm private admin and proposal pages remain non-indexable and use the root layout's single main landmark.
 - Run the GitHub Actions checks and review their results before merging.
 
 ## Proposal management

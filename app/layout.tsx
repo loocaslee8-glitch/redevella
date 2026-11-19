@@ -5,6 +5,7 @@ import "./portal.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { LanguageProvider } from "@/components/language-provider";
+import { SkipLink } from "@/components/skip-link";
 import { createRootMetadata } from "@/lib/metadata";
 import {
   DEFAULT_LOCALE,
@@ -29,9 +30,7 @@ export default async function RootLayout({
     <html lang={initialLocale} dir={getTextDirection(initialLocale)}>
       <body>
         <LanguageProvider initialLocale={initialLocale}>
-          <a className="skip-link" href="#main-content">
-            Skip to content
-          </a>
+          <SkipLink />
           <SiteHeader />
           <main id="main-content">{children}</main>
           <SiteFooter />

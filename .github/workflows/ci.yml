@@ -24,5 +24,7 @@ jobs:
         run: npm run typecheck
       - name: Check translation coverage
         run: npm run check:translations
+      - name: Check page landmarks
+        run: npm run check:page-landmarks
       - name: Build production app
         run: npm run build

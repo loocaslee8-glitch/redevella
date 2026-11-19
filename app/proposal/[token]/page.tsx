@@ -1,9 +1,11 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicClient } from "@/lib/proposal-server";
 import ClientResponse from "./response";
 import ProposalPayments from "./payments";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function Proposal({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -21,7 +23,7 @@ export default async function Proposal({ params }: { params: Promise<{ token: st
   const milestones = Array.isArray(proposal.milestones) ? proposal.milestones as string[] : [];
 
   return (
-    <main className="page-shell section-shell proposal-public">
+    <div className="page-shell section-shell proposal-public">
       <p className="page-kicker">REDEVELLA / PROPOSAL {project.reference} / VERSION {proposal.version}</p>
       <h1 className="page-title">{proposal.overview}</h1>
       <p className="page-lede">Prepared for {project.client_name} · {project.company}</p>
@@ -57,6 +59,6 @@ export default async function Proposal({ params }: { params: Promise<{ token: st
       {proposal.status === "sent" && <ClientResponse token={token} />}
       {proposal.status === "accepted" && <><p className="local-note">Proposal accepted. The payment options below are for Stripe test mode only.</p><ProposalPayments token={token} totalCents={proposal.total_cents} depositPercent={proposal.deposit_percent} payments={Array.isArray(payments) ? payments : []} /></>}
       <p className="local-note">Private read-only proposal link. This page is not editable.</p>
-    </main>
+    </div>
   );
 }

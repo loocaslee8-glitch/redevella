@@ -1,22 +1,11 @@
 import type { MetadataRoute } from "next";
 import {
   DEFAULT_LOCALE,
+  PUBLIC_LOCALE_PATHS,
   SUPPORTED_LOCALES,
   getLocalizedPath,
 } from "@/lib/international";
 import { getSiteUrl } from "@/lib/site";
-
-const publicRoutes = [
-  "/",
-  "/services",
-  "/pricing",
-  "/work",
-  "/process",
-  "/about",
-  "/contact",
-  "/start",
-  "/privacy",
-];
 
 function languageAlternates(path: string): Record<string, string> {
   const siteUrl = getSiteUrl();
@@ -38,7 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = getSiteUrl();
 
   return SUPPORTED_LOCALES.flatMap((locale) =>
-    publicRoutes.map((route) => ({
+    PUBLIC_LOCALE_PATHS.map((route) => ({
       url: new URL(getLocalizedPath(locale, route), siteUrl).toString(),
       changeFrequency: route === "/" ? ("weekly" as const) : ("monthly" as const),
       alternates: { languages: languageAlternates(route) },

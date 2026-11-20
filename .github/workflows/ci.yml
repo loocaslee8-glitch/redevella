@@ -22,6 +22,8 @@ jobs:
         run: npm run lint
       - name: Check TypeScript
         run: npm run typecheck
+      - name: Test international route helpers
+        run: npm test
       - name: Check translation coverage
         run: npm run check:translations
       - name: Check page landmarks

@@ -26,6 +26,7 @@ An international-minded website development and redevelopment studio website. Th
 - `npm run start` — production server
 - `npm run lint` — lint
 - `npm run typecheck` — TypeScript checks
+- `npm test` — Node.js tests for locale routing, route coverage, RTL direction, and Intl formatting
 - `npm run check:translations` — translation catalog coverage check
 - `npm run check:page-landmarks` — ensure the root layout owns the single main landmark
 
@@ -37,7 +38,8 @@ An international-minded website development and redevelopment studio website. Th
 - `middleware.ts` — locale-prefixed public routing and saved language preference
 - `lib/site.ts` — shared canonical site origin
 - `lib/metadata.ts` — reusable route-specific SEO metadata
-- `.github/workflows/ci.yml` — automated lint, typecheck, translation, landmark, and production-build checks
+- `scripts/test-international.mjs` — tests the real TypeScript locale helpers using Node's built-in test runner
+- `.github/workflows/ci.yml` — automated lint, typecheck, international tests, translation, landmark, and production-build checks
 
 ## Project inquiry form
 
@@ -58,17 +60,17 @@ The route includes server-side validation, same-origin checks, a request-size li
 
 The shared locale registry and formatting helpers live in `lib/international.ts`. The language selector currently offers English, Portuguese, Spanish, Arabic, German, and French; the first-pass UI copy is in `components/language-provider.tsx` and `components/translations.ts`. Untranslated keys display their English source text. Number, currency, and date helpers use the selected locale through the browser's `Intl` APIs. Arabic receives a right-to-left document direction. Initial directional rules cover shared navigation, project-intake controls, and left-to-right entry for email, URL, and telephone fields in `app/portal.css`; this is groundwork, not a substitute for full RTL browser and fluent-speaker QA.
 
-A translation-coverage check validates that each catalog entry has a non-empty value for all five non-English locales. This checks presence only; it cannot assess grammar, cultural suitability, terminology, or legal accuracy. All translations remain first drafts and need fluent-speaker review.
+The translation-coverage check validates that each catalog entry has a non-empty value for all five non-English locales. This checks presence only; it cannot assess grammar, cultural suitability, terminology, or legal accuracy. All translations remain first drafts and need fluent-speaker review.
 
-The public marketing routes now use locale-prefixed URLs (`/en`, `/pt`, `/es`, `/ar`, `/de`, and `/fr`). Middleware redirects unprefixed public URLs to the selected locale, rewrites localized requests to the existing App Router pages, and stores the selected locale in a first-party HTTP-only cookie. Internal marketing links preserve the active locale. The server-rendered document language and text direction follow the route locale. Page titles and descriptions use first-pass locale translations; metadata emits locale-specific canonical URLs and `hreflang` alternates, and the sitemap lists each public route in all six locales. Admin, API, and private proposal routes remain outside the localized public route set and are disallowed in `robots.txt`. The middleware continues to enforce the existing Supabase admin authentication check.
+The public marketing routes use locale-prefixed URLs (`/en`, `/pt`, `/es`, `/ar`, `/de`, and `/fr`). Middleware redirects unprefixed public URLs to the selected locale, rewrites localized requests to the existing App Router pages, and stores the selected locale in a first-party HTTP-only cookie. Internal marketing links preserve the active locale. The server-rendered document language and text direction follow the route locale. Page titles and descriptions use first-pass locale translations; metadata emits locale-specific canonical URLs and `hreflang` alternates, and the sitemap lists each public route in all six locales. The sitemap and middleware share the public route registry in `lib/international.ts`, reducing the risk that a new marketing page is included in one but omitted from the other. Admin, API, and private proposal routes remain outside the localized public route set and are disallowed in `robots.txt`. The middleware continues to enforce the existing Supabase admin authentication check.
 
-The translation catalog contains first-pass copy for the six interface languages. Untranslated keys continue to fall back to their English source text. The automated coverage check verifies catalog completeness only; it cannot assess grammar, cultural suitability, terminology, or legal accuracy. The full site, form validation and messages, legal content, and Arabic RTL layouts still need fluent-speaker and browser QA before international campaigns. Phone and address fields also need purpose-built international handling before being collected for live submissions.
+Untranslated keys continue to fall back to their English source text. The automated coverage check verifies catalog completeness only; it cannot assess grammar, cultural suitability, terminology, or legal accuracy. The full site, form validation and messages, legal content, and Arabic RTL layouts still need fluent-speaker and browser QA before international campaigns. Phone and address fields also need purpose-built international handling before being collected for live submissions.
 
 ## SEO and deployment configuration
 
 The site uses route-specific titles, descriptions, canonical URLs, and Open Graph metadata. `robots.txt` and `sitemap.xml` share the same canonical-origin helper so their URLs remain consistent. Set `NEXT_PUBLIC_SITE_URL` to the verified production HTTPS origin after a custom domain is purchased and connected; until then, `https://redevella.netlify.app` is the fallback.
 
-A verified social preview image and Search Console verification remain launch tasks. Verify the localized redirects, canonical URLs, `hreflang` output, and sitemap on the deployed Netlify preview before merging. Do not add `hreflang` until each locale has its own stable, crawlable URL and reviewed content.
+A verified social preview image and Search Console verification remain launch tasks. Verify the localized redirects, canonical URLs, `hreflang` output, and sitemap on the deployed Netlify preview before merging. The route architecture now provides locale-prefixed URLs, but do not treat alternates as production-ready for a locale until its URL resolves correctly and its content has been reviewed as genuinely localized.
 
 ## Portfolio and claims
 
@@ -87,9 +89,8 @@ Keep `main` stable. Create focused branches such as `feature/project-form` or `f
 - Configure the verified production origin, social images, and Search Console.
 - Review translations with fluent speakers and complete responsive, keyboard, screen-reader, contrast, and RTL testing.
 - Confirm private admin and proposal pages remain non-indexable and use the root layout's single main landmark.
-- Run the GitHub Actions checks and review their results before merging.
+- Run `npm test`, the lint/typecheck/translation/landmark checks, and the production build; review GitHub Actions before merging.
 
 ## Proposal management
 
 See `docs/proposal-management-setup.md` for Supabase account setup, environment variables, migration instructions, and security boundaries. Admin access is controlled by a trusted Supabase `app_metadata.redevella_admin` claim and row-level security; Netlify never needs a service-role key. The optional Stripe test foundation uses private Supabase Edge Functions and test-only credentials, with verified webhooks and payment records. Live payments remain disabled. Apply and review the relevant migrations before using the workspace.
-

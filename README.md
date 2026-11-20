@@ -29,6 +29,7 @@ An international-minded website development and redevelopment studio website. Th
 - `npm test` — Node.js tests for locale routing, route coverage, RTL direction, and Intl formatting
 - `npm run check:translations` — translation catalog coverage check
 - `npm run check:page-landmarks` — ensure the root layout owns the single main landmark
+- `npm run check:rtl-css` — flag physical horizontal layout properties that can break RTL layouts
 
 ## Structure
 
@@ -39,7 +40,8 @@ An international-minded website development and redevelopment studio website. Th
 - `lib/site.ts` — shared canonical site origin
 - `lib/metadata.ts` — reusable route-specific SEO metadata
 - `scripts/test-international.mjs` — tests the real TypeScript locale helpers using Node's built-in test runner
-- `.github/workflows/ci.yml` — automated lint, typecheck, international tests, translation, landmark, and production-build checks
+- `scripts/check-rtl-logical-properties.mjs` — checks shared styles for physical horizontal offsets and alignment
+- `.github/workflows/ci.yml` — automated lint, typecheck, international tests, translation, landmark, RTL CSS, and production-build checks
 
 ## Project inquiry form
 
@@ -58,7 +60,7 @@ The route includes server-side validation, same-origin checks, a request-size li
 
 ## International readiness
 
-The shared locale registry and formatting helpers live in `lib/international.ts`. The language selector currently offers English, Portuguese, Spanish, Arabic, German, and French; the first-pass UI copy is in `components/language-provider.tsx` and `components/translations.ts`. Untranslated keys display their English source text. Number, currency, and date helpers use the selected locale through the browser's `Intl` APIs. Arabic receives a right-to-left document direction. Initial directional rules cover shared navigation, project-intake controls, and left-to-right entry for email, URL, and telephone fields in `app/portal.css`; this is groundwork, not a substitute for full RTL browser and fluent-speaker QA.
+The shared locale registry and formatting helpers live in `lib/international.ts`. The language selector currently offers English, Portuguese, Spanish, Arabic, German, and French; the first-pass UI copy is in `components/language-provider.tsx` and `components/translations.ts`. Untranslated keys display their English source text. Number, currency, and date helpers use the selected locale through the browser's `Intl` APIs. Arabic receives a right-to-left document direction. Shared marketing styles use logical horizontal properties for alignment, spacing, and positioning, while email, URL, and telephone inputs remain left-to-right inside RTL forms. The `check:rtl-css` script guards the shared styles against new physical horizontal layout declarations; this is groundwork, not a substitute for full RTL browser and fluent-speaker QA.
 
 The translation-coverage check validates that each catalog entry has a non-empty value for all five non-English locales. This checks presence only; it cannot assess grammar, cultural suitability, terminology, or legal accuracy. All translations remain first drafts and need fluent-speaker review.
 
@@ -89,7 +91,7 @@ Keep `main` stable. Create focused branches such as `feature/project-form` or `f
 - Configure the verified production origin, social images, and Search Console.
 - Review translations with fluent speakers and complete responsive, keyboard, screen-reader, contrast, and RTL testing.
 - Confirm private admin and proposal pages remain non-indexable and use the root layout's single main landmark.
-- Run `npm test`, the lint/typecheck/translation/landmark checks, and the production build; review GitHub Actions before merging.
+- Run `npm test`, lint, typecheck, translation coverage, landmark, RTL CSS, and production-build checks; review GitHub Actions before merging.
 
 ## Proposal management
 

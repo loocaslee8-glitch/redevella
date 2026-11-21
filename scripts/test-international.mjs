@@ -27,6 +27,7 @@ const {
   DEFAULT_LOCALE,
   LOCALE_NAMES,
   PUBLIC_LOCALE_PATHS,
+  SEO_READY_LOCALES,
   SUPPORTED_LOCALES,
   formatCurrency,
   formatDate,
@@ -34,6 +35,7 @@ const {
   getLocalizedPath,
   getTextDirection,
   isLocalizedPublicPath,
+  isSeoReadyLocale,
   isSupportedLocale,
   stripLocalePrefix,
 } = international;
@@ -48,6 +50,19 @@ test("the supported locale registry is complete and internally consistent", () =
   assert.equal(new Set(SUPPORTED_LOCALES).size, SUPPORTED_LOCALES.length);
   assert.equal(isSupportedLocale("fr"), true);
   assert.equal(isSupportedLocale("xx"), false);
+});
+
+test("SEO-ready locales are a validated subset and include the default locale", () => {
+  assert.ok(SEO_READY_LOCALES.length > 0);
+  assert.ok(SEO_READY_LOCALES.includes(DEFAULT_LOCALE));
+  assert.equal(new Set(SEO_READY_LOCALES).size, SEO_READY_LOCALES.length);
+
+  for (const locale of SUPPORTED_LOCALES) {
+    assert.equal(isSeoReadyLocale(locale), SEO_READY_LOCALES.includes(locale));
+  }
+  for (const locale of SEO_READY_LOCALES) {
+    assert.equal(isSupportedLocale(locale), true);
+  }
 });
 
 test("public locale routes have one canonical route registry", () => {

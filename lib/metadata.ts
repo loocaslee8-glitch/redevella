@@ -3,8 +3,9 @@ import { headers } from "next/headers";
 import { translate } from "@/components/translations";
 import {
   DEFAULT_LOCALE,
-  SUPPORTED_LOCALES,
+  SEO_READY_LOCALES,
   getLocalizedPath,
+  isSeoReadyLocale,
   isSupportedLocale,
   type SupportedLocale,
 } from "@/lib/international";
@@ -27,7 +28,7 @@ function createLocalizedAlternates(path: string, locale: SupportedLocale) {
   const siteUrl = getSiteUrl();
   const languages: Record<string, string> = {};
 
-  for (const supportedLocale of SUPPORTED_LOCALES) {
+  for (const supportedLocale of SEO_READY_LOCALES) {
     languages[supportedLocale] = new URL(
       getLocalizedPath(supportedLocale, path),
       siteUrl,
@@ -59,6 +60,7 @@ export async function createPageMetadata({
     title: localizedTitle,
     description: localizedDescription,
     alternates,
+    robots: { index: isSeoReadyLocale(locale), follow: true },
     openGraph: {
       title: localizedTitle,
       description: localizedDescription,
@@ -90,7 +92,7 @@ export async function createRootMetadata(): Promise<Metadata> {
     description,
     applicationName: "Redevella",
     alternates,
-    robots: { index: true, follow: true },
+    robots: { index: isSeoReadyLocale(locale), follow: true },
     openGraph: {
       title,
       description,

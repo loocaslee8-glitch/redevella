@@ -8,6 +8,20 @@ export const DEFAULT_LOCALE = "en" as const;
 export const SUPPORTED_LOCALES = ["en", "pt", "es", "ar", "de", "fr"] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
+
+/**
+ * Locales approved for search indexing. Add a locale only after its public
+ * pages, legal copy, inquiry flow, and RTL behavior (where applicable) have
+ * received fluent-speaker and browser review.
+ */
+export const SEO_READY_LOCALES = ["en"] as const satisfies readonly SupportedLocale[];
+
+export function isSeoReadyLocale(
+  locale: string,
+): locale is (typeof SEO_READY_LOCALES)[number] {
+  return (SEO_READY_LOCALES as readonly string[]).includes(locale);
+}
+
 export const LOCALE_NAMES: Record<SupportedLocale, string> = {
   en: "English",
   pt: "Português",

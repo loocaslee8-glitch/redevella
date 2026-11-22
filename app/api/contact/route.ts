@@ -118,15 +118,23 @@ export async function POST(request: NextRequest) {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
-          Authorization: \`Bearer \${apiKey}\`,
+          Authorization: "Bearer " + apiKey,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           from: sender,
           to: [recipient],
           reply_to: email,
-          subject: \`New Redevella project inquiry — \${company.replace(/[\\r\\n]/g, " ")}\`,
-          text: \`New project inquiry from \${company}\\nContact: \${contact || "Not provided"}\\nReply to: \${email}\\nPackage interest: \${selectedPackage ? selectedPackage.name + " (" + selectedPackage.priceLabel + " USD)" : "No package selected"}\\n\\n--- Project brief ---\\n\\n\${brief}\`,
+          subject: "New Redevella project inquiry — " + company.replace(/[\r\n]/g, " "),
+          text:
+            "New project inquiry from " + company +
+            "\nContact: " + (contact || "Not provided") +
+            "\nReply to: " + email +
+            "\nPackage interest: " +
+            (selectedPackage
+              ? selectedPackage.name + " (" + selectedPackage.priceLabel + " USD)"
+              : "No package selected") +
+            "\n\n--- Project brief ---\n\n" + brief,
         }),
         cache: "no-store",
       });
@@ -158,7 +166,7 @@ export async function POST(request: NextRequest) {
       const confirmationResponse = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
-          Authorization: \`Bearer \${apiKey}\`,
+          Authorization: "Bearer " + apiKey,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -166,13 +174,13 @@ export async function POST(request: NextRequest) {
           to: [email],
           subject: "We received your Redevella project inquiry",
           text:
-            "Hello " + (contact || company) + ",\\n\\n" +
-            "Thank you for contacting Redevella. We have received your project inquiry and brief.\\n\\n" +
+            "Hello " + (contact || company) + ",\n\n" +
+            "Thank you for contacting Redevella. We have received your project inquiry and brief.\n\n" +
             (selectedPackage
-              ? "Package of interest: " + selectedPackage.name + " — " + selectedPackage.priceLabel + " USD.\\n\\n"
+              ? "Package of interest: " + selectedPackage.name + " — " + selectedPackage.priceLabel + " USD.\n\n"
               : "") +
-            "We will review the details and follow up with a written proposal covering the agreed scope, timing, and final price. This inquiry does not create a booking or request payment. No payment has been taken.\\n\\n" +
-            "You can reply to this email if you would like to add context.\\n\\nRedevella\\n",
+            "We will review the details and follow up with a written proposal covering the agreed scope, timing, and final price. This inquiry does not create a booking or request payment. No payment has been taken.\n\n" +
+            "You can reply to this email if you would like to add context.\n\nRedevella\n",
         }),
         cache: "no-store",
       });

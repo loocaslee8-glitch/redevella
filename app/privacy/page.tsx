@@ -22,7 +22,7 @@ export default function Privacy() {
         </section>
         <section className="detail-row">
           <span className="eyebrow">03</span>
-          <div><h2>{t("How it is sent")}</h2><p>{t("When you submit the form, your brief is transmitted to Redevella by the Resend email service and delivered to our designated inbox. This website does not save inquiry submissions to its own application database. Resend and the email provider process the message as part of delivering and storing email, under their own terms and privacy practices.")}</p></div>
+          <div><h2>{t("How it is sent")}</h2><p>{t("When you submit the form, your brief is sent to Redevella through the Resend email service and delivered to the configured inbox. If Redevella's optional private project workspace is configured, the inquiry details are also stored in its application database for access by authorized administrators. If that storage is not configured, the website does not create an application-database record. Resend, Supabase (when enabled), and email providers process information under their own terms and privacy practices.")}</p></div>
         </section>
         <section className="detail-row">
           <span className="eyebrow">04</span>

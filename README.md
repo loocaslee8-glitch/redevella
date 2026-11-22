@@ -26,7 +26,7 @@ An international-minded website development and redevelopment studio website. Th
 - `npm run start` — production server
 - `npm run lint` — lint
 - `npm run typecheck` — TypeScript checks
-- `npm test` — Node.js tests for locale routing, route coverage, RTL direction, and Intl formatting
+- `npm test` — Node.js tests for locale helpers, contact request safeguards, and inquiry delivery outcomes
 - `npm run check:translations` — translation catalog coverage check
 - `npm run check:page-landmarks` — ensure the root layout owns the single main landmark
 - `npm run check:rtl-css` — flag physical horizontal layout properties that can break RTL layouts
@@ -39,24 +39,33 @@ An international-minded website development and redevelopment studio website. Th
 - `middleware.ts` — locale-prefixed public routing and saved language preference
 - `lib/site.ts` — shared canonical site origin
 - `lib/metadata.ts` — reusable route-specific SEO metadata
+- `lib/contact-security.mjs` — same-origin/JSON request checks and inquiry delivery outcome logic
+- `scripts/test-contact-security.mjs` — tests contact request safeguards and delivery fallback behavior
 - `scripts/test-international.mjs` — tests the real TypeScript locale helpers using Node's built-in test runner
 - `scripts/check-rtl-logical-properties.mjs` — checks shared styles for physical horizontal offsets and alignment
 - `.github/workflows/ci.yml` — automated lint, typecheck, international tests, translation, landmark, RTL CSS, and production-build checks
 
 ## Project inquiry form
 
-The eight-step form sends a structured project brief to the configured Redevella inbox through a server-side Resend API route and uses the visitor's email as the reply-to address. When the Supabase URL and publishable (or legacy anon) key are configured, the API also stores a private project record through the `create_project_inquiry` RPC for the admin workspace. Without Supabase configuration, inquiries are email-only and are not persisted in the application database. Actual delivery and persistence depend on the corresponding provider configuration and have not been verified from this repository alone.
+The eight-step form submits a structured project brief to the server-side contact endpoint. The endpoint attempts two independent receipt channels:
+
+- **Email notification:** Resend accepts the inquiry for delivery to the configured Redevella inbox. The visitor's email is used as the reply-to address.
+- **Private project record:** When both the Supabase URL and publishable (or legacy anon) key are configured, the endpoint also attempts to save the inquiry through the narrowly scoped `create_project_inquiry` RPC.
+
+The form reports success when at least one channel succeeds. If the database save succeeds but the email notification cannot be submitted, the visitor is told the inquiry is saved and does not need to submit again. If the email service accepts the notification but database storage fails, the visitor is told about the storage issue while the email notification remains the recovery path. Without Supabase configuration, the form operates in email-only mode and does not create an application-database record.
+
+A customer receipt email is attempted only when `CONTACT_CONFIRMATION_FROM_EMAIL` is explicitly configured. It does not fall back to Resend's shared `onboarding@resend.dev` test sender, which is restricted to the Resend account-owner inbox. A successful Resend API response means the provider accepted the message for processing; it is not proof that the recipient's mailbox ultimately received it.
 
 Configure these server-only variables in Netlify (or `.env.local` for local development):
 
 - `CONTACT_TO_EMAIL` — `loocaslee8@gmail.com`
 - `CONTACT_FROM_EMAIL` — `Redevella <onboarding@resend.dev>` for account-owner testing
-- `CONTACT_CONFIRMATION_FROM_EMAIL` — optional customer receipt sender; configure a Resend-verified sender for delivery to customers
 - `RESEND_API_KEY` — a Resend API key
+- `CONTACT_CONFIRMATION_FROM_EMAIL` — optional customer receipt sender; set only after verifying the sender with Resend
 
-Keep all four values server-side; never use a `NEXT_PUBLIC_` prefix or commit the API key. Resend's shared `onboarding@resend.dev` sender is for testing and can deliver only to the email address associated with the Resend account. Confirm that the account-owner email matches the configured recipient before testing delivery. Sending from a Redevella-branded address or delivering to other recipients requires a domain you control and have verified with Resend.
+Keep all four values server-side; never use a `NEXT_PUBLIC_` prefix or commit the API key. Resend's shared `onboarding@resend.dev` sender can deliver only to the email address associated with the Resend account. Confirm that the account-owner email matches the configured recipient before testing. Sending from a Redevella-branded address or delivering to other recipients requires a domain you control and have verified with Resend.
 
-The route includes server-side validation, same-origin checks, a request-size limit, explicit consent validation, and a honeypot. These are baseline controls, not a complete anti-abuse solution; add durable rate limiting and abuse monitoring before actively promoting the form. A basic privacy notice is available at `/privacy`; review it for the jurisdictions where you operate.
+The endpoint requires a same-origin browser request (using the `Origin` header or Fetch Metadata fallback), JSON content type, valid fields, explicit consent, and a bounded request size. It also uses a honeypot. These are baseline CSRF and validation controls, not durable abuse prevention. Add durable rate limiting and abuse monitoring before actively promoting the form. The privacy notice at `/privacy` describes optional Supabase storage and the email service providers; review it for the jurisdictions where you operate.
 
 ## International readiness
 

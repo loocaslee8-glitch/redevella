@@ -28,6 +28,8 @@ jobs:
         run: npm run check:translations
       - name: Check page landmarks
         run: npm run check:page-landmarks
+      - name: Check intake progress accessibility
+        run: npm run check:intake-accessibility
       - name: Check RTL logical CSS properties
         run: npm run check:rtl-css
       - name: Build production app

@@ -29,6 +29,7 @@ An international-minded website development and redevelopment studio website. Th
 - `npm test` — Node.js tests for locale helpers, contact request safeguards, and inquiry delivery outcomes
 - `npm run check:translations` — translation catalog coverage check
 - `npm run check:page-landmarks` — ensure the root layout owns the single main landmark
+- `npm run check:intake-accessibility` — verify the eight-step intake progress indicator exposes accessible progress semantics
 - `npm run check:rtl-css` — flag physical horizontal layout properties that can break RTL layouts
 
 ## Structure
@@ -46,6 +47,8 @@ An international-minded website development and redevelopment studio website. Th
 - `.github/workflows/ci.yml` — automated lint, typecheck, international tests, translation, landmark, RTL CSS, and production-build checks
 
 ## Project inquiry form
+
+**Operational status:** The repository contains a server-side `/api/contact` submission path, but live lead capture is not confirmed by code presence or a successful build. Do not advertise the form as live until the Netlify server-only variables and any required Supabase migration/RPC are configured and an end-to-end test confirms the intended receipt channel. No live inquiry was submitted during this change. The browser form also generates a structured Markdown brief that visitors can copy or download.
 
 The eight-step form submits a structured project brief to the server-side contact endpoint. The endpoint attempts two independent receipt channels:
 
@@ -100,7 +103,7 @@ Keep `main` stable. Create focused branches such as `feature/project-form` or `f
 - Configure the verified production origin, social images, and Search Console.
 - Review translations with fluent speakers and complete responsive, keyboard, screen-reader, contrast, and RTL testing.
 - Confirm private admin and proposal pages remain non-indexable and use the root layout's single main landmark.
-- Run `npm test`, lint, typecheck, translation coverage, landmark, RTL CSS, and production-build checks; review GitHub Actions before merging.
+- Run `npm test`, lint, typecheck, translation coverage, landmark, intake-accessibility, RTL CSS, and production-build checks; review GitHub Actions before merging.
 
 ## Proposal management
 

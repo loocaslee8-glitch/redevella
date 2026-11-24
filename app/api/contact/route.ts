@@ -4,6 +4,7 @@ import { getPublicClient } from "@/lib/proposal-server";
 import {
   isAllowedSameOriginRequest,
   isJsonContentType,
+  readBoundedRequestBody,
   resolveInquiryDeliveryOutcome,
 } from "@/lib/contact-security.mjs";
 
@@ -34,20 +35,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "The project brief is too large." }, { status: 413 });
   }
 
-  let rawBody: string;
-  try {
-    rawBody = await request.text();
-  } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
-  }
-
-  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
-    return NextResponse.json({ error: "The project brief is too large." }, { status: 413 });
+  const body = await readBoundedRequestBody(request, MAX_BODY_BYTES);
+  if (!body.ok) {
+    const tooLarge = body.reason === "too-large";
+    return NextResponse.json(
+      { error: tooLarge ? "The project brief is too large." : "Invalid request body." },
+      { status: tooLarge ? 413 : 400 },
+    );
   }
 
   let payload: unknown;
   try {
-    payload = JSON.parse(rawBody);
+    payload = JSON.parse(body.text);
   } catch {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }

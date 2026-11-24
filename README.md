@@ -68,7 +68,7 @@ Configure these server-only variables in Netlify (or `.env.local` for local deve
 
 Keep all four values server-side; never use a `NEXT_PUBLIC_` prefix or commit the API key. Resend's shared `onboarding@resend.dev` sender can deliver only to the email address associated with the Resend account. Confirm that the account-owner email matches the configured recipient before testing. Sending from a Redevella-branded address or delivering to other recipients requires a domain you control and have verified with Resend.
 
-The endpoint requires a same-origin browser request (using the `Origin` header or Fetch Metadata fallback), JSON content type, valid fields, explicit consent, and a bounded request size. It also uses a honeypot. These are baseline CSRF and validation controls, not durable abuse prevention. Add durable rate limiting and abuse monitoring before actively promoting the form. The privacy notice at `/privacy` describes optional Supabase storage and the email service providers; review it for the jurisdictions where you operate.
+The endpoint requires a same-origin browser request (using the `Origin` header or Fetch Metadata fallback), JSON content type, valid fields, explicit consent, and a bounded request size. The request stream is read incrementally and cancelled as soon as it exceeds 32 KB, including when `Content-Length` is absent or inaccurate. It also uses a honeypot. These are baseline CSRF and validation controls, not durable abuse prevention. Add durable rate limiting and abuse monitoring before actively promoting the form. The privacy notice at `/privacy` describes optional Supabase storage and the email service providers; review it for the jurisdictions where you operate.
 
 ## International readiness
 

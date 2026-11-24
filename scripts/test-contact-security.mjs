@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   isAllowedSameOriginRequest,
   isJsonContentType,
+  readBoundedRequestBody,
   resolveInquiryDeliveryOutcome,
 } from "../lib/contact-security.mjs";
 
@@ -11,6 +12,53 @@ test("accepts JSON content types with optional parameters", () => {
   assert.equal(isJsonContentType("Application/JSON; charset=utf-8"), true);
   assert.equal(isJsonContentType("text/plain"), false);
   assert.equal(isJsonContentType(null), false);
+});
+
+test("reads a request body up to the exact byte limit", async () => {
+  const request = new Request("https://redevella.netlify.app/api/contact", {
+    method: "POST",
+    body: "hello",
+  });
+  assert.deepEqual(await readBoundedRequestBody(request, 5), {
+    ok: true,
+    text: "hello",
+  });
+});
+
+test("stops reading as soon as a streamed request exceeds its byte limit", async () => {
+  let cancelled = false;
+  const request = {
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("1234"));
+        controller.enqueue(new TextEncoder().encode("5678"));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    }),
+  };
+
+  assert.deepEqual(await readBoundedRequestBody(request, 5), {
+    ok: false,
+    reason: "too-large",
+  });
+  assert.equal(cancelled, true);
+});
+
+test("rejects invalid UTF-8 request bodies", async () => {
+  const request = {
+    body: new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array([0xff, 0xfe]));
+        controller.close();
+      },
+    }),
+  };
+  assert.deepEqual(await readBoundedRequestBody(request, 10), {
+    ok: false,
+    reason: "invalid-encoding",
+  });
 });
 
 test("accepts an exact same-origin Origin header", () => {

@@ -46,17 +46,21 @@ test("stops reading as soon as a streamed request exceeds its byte limit", async
   assert.equal(cancelled, true);
 });
 
-test("cancels a stream after a read failure", async () => {
+test("attempts to cancel the reader after a read failure", async () => {
   let cancelled = false;
   const request = {
-    body: new ReadableStream({
-      pull() {
-        throw new Error("simulated upstream stream failure");
+    body: {
+      getReader() {
+        return {
+          async read() {
+            throw new Error("simulated upstream stream failure");
+          },
+          async cancel() {
+            cancelled = true;
+          },
+        };
       },
-      cancel() {
-        cancelled = true;
-      },
-    }),
+    },
   };
 
   assert.deepEqual(await readBoundedRequestBody(request, 10), {

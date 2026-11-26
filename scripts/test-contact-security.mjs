@@ -168,3 +168,17 @@ test("an inquiry is accepted when either durable delivery channel succeeds", () 
     { accepted: false, inquiryStored: false, notificationAccepted: false },
   );
 });
+
+test("rejects an invalid server request origin instead of trusting Fetch Metadata", () => {
+  for (const requestOrigin of ["not a URL", "javascript://redevella.netlify.app", ""]) {
+    assert.equal(
+      isAllowedSameOriginRequest({
+        origin: null,
+        requestOrigin,
+        secFetchSite: "same-origin",
+      }),
+      false,
+      requestOrigin,
+    );
+  }
+});

@@ -105,6 +105,10 @@ test("rejects cross-origin, malformed, and non-web origins", () => {
     "null",
     "javascript://redevella.netlify.app",
     "https://user:pass@redevella.netlify.app",
+    "https://redevella.netlify.app/",
+    "https://redevella.netlify.app/path",
+    "https://redevella.netlify.app?next=/",
+    " https://redevella.netlify.app",
   ]) {
     assert.equal(
       isAllowedSameOriginRequest({

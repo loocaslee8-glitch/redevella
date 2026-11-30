@@ -174,7 +174,13 @@ test("an inquiry is accepted when either durable delivery channel succeeds", () 
 });
 
 test("rejects an invalid server request origin instead of trusting Fetch Metadata", () => {
-  for (const requestOrigin of ["not a URL", "javascript://redevella.netlify.app", ""]) {
+  for (const requestOrigin of [
+    "not a URL",
+    "javascript://redevella.netlify.app",
+    "ftp://redevella.netlify.app/api/contact",
+    "https://user:pass@redevella.netlify.app/api/contact",
+    "",
+  ]) {
     assert.equal(
       isAllowedSameOriginRequest({
         origin: null,

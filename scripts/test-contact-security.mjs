@@ -132,6 +132,16 @@ test("uses Fetch Metadata only when the Origin header is absent", () => {
     true,
   );
 
+  assert.equal(
+    isAllowedSameOriginRequest({
+      origin: "   ",
+      requestOrigin: "https://redevella.netlify.app/api/contact",
+      secFetchSite: "same-origin",
+    }),
+    false,
+    "a present but empty Origin header must not use the Fetch Metadata fallback",
+  );
+
   for (const secFetchSite of [null, "same-site", "cross-site", "none"]) {
     assert.equal(
       isAllowedSameOriginRequest({

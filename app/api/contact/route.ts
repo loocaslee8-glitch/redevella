@@ -1,25 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCommercialPackage } from "@/lib/commercial";
 import { getPublicClient } from "@/lib/proposal-server";
+import {
+  isAllowedSameOriginRequest,
+  isJsonContentType,
+  readBoundedRequestBody,
+  resolveInquiryDeliveryOutcome,
+} from "@/lib/contact-security.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_BODY_BYTES = 32_000;
+const MAX_BRIEF_CHARACTERS = 24_000;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
+  const allowedOrigin = isAllowedSameOriginRequest({
+    origin: request.headers.get("origin"),
+    requestOrigin: new URL(request.url).origin,
+    secFetchSite: request.headers.get("sec-fetch-site"),
+  });
 
-  if (origin && host) {
-    try {
-      if (new URL(origin).host.toLowerCase() !== host.toLowerCase()) {
-        return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
-      }
-    } catch {
-      return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
-    }
+  if (!allowedOrigin) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
+
+  if (!isJsonContentType(request.headers.get("content-type"))) {
+    return NextResponse.json({ error: "A JSON request body is required." }, { status: 415 });
   }
 
   const declaredLength = Number(request.headers.get("content-length") || 0);
@@ -27,19 +35,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "The project brief is too large." }, { status: 413 });
   }
 
-  let rawBody: string;
-  try {
-    rawBody = await request.text();
-  } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
-  }
-  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
-    return NextResponse.json({ error: "The project brief is too large." }, { status: 413 });
+  const body = await readBoundedRequestBody(request, MAX_BODY_BYTES);
+  if (!body.ok) {
+    const tooLarge = body.reason === "too-large";
+    return NextResponse.json(
+      { error: tooLarge ? "The project brief is too large." : "Invalid request body." },
+      { status: tooLarge ? 413 : 400 },
+    );
   }
 
   let payload: unknown;
   try {
-    payload = JSON.parse(rawBody);
+    payload = JSON.parse(body.text);
   } catch {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
@@ -65,14 +72,27 @@ export async function POST(request: NextRequest) {
   if (!EMAIL_PATTERN.test(email) || email.length > 254) {
     return NextResponse.json({ error: "Please provide a valid email address." }, { status: 400 });
   }
-  if ((packageId && !selectedPackage) || contact.length > 160 || !brief || brief.length > MAX_BODY_BYTES) {
+  if (
+    (packageId && !selectedPackage) ||
+    contact.length > 160 ||
+    !brief ||
+    brief.length > MAX_BRIEF_CHARACTERS
+  ) {
     return NextResponse.json({ error: "Please review your project details and try again." }, { status: 400 });
   }
   if (data.consent !== true) {
     return NextResponse.json({ error: "Please confirm consent before sending your inquiry." }, { status: 400 });
   }
 
-  if ((process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL) && (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const supabaseKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const storageRequested = Boolean(supabaseUrl || supabaseKey);
+  const storageConfigured = Boolean(supabaseUrl && supabaseKey);
+  let inquiryStored = false;
+
+  if (storageConfigured) {
     try {
       const supabase = getPublicClient();
       const { error } = await supabase.rpc("create_project_inquiry", {
@@ -81,80 +101,99 @@ export async function POST(request: NextRequest) {
         p_company: company,
         p_inquiry: { brief, packageId, submittedAt: new Date().toISOString() },
       });
-      if (error) return NextResponse.json({ error: "We could not save your inquiry. Please try again later." }, { status: 503 });
+      inquiryStored = !error;
     } catch {
-      return NextResponse.json({ error: "Project storage is unavailable. Please try again later." }, { status: 503 });
+      inquiryStored = false;
     }
   }
 
   const apiKey = process.env.RESEND_API_KEY;
   const recipient = process.env.CONTACT_TO_EMAIL;
   const sender = process.env.CONTACT_FROM_EMAIL;
+  let notificationAccepted = false;
 
-  if (!apiKey || !recipient || !sender) {
+  if (apiKey && recipient && sender) {
+    try {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: sender,
+          to: [recipient],
+          reply_to: email,
+          subject: "New Redevella project inquiry — " + company.replace(/[\r\n]/g, " "),
+          text:
+            "New project inquiry from " + company +
+            "\nContact: " + (contact || "Not provided") +
+            "\nReply to: " + email +
+            "\nPackage interest: " +
+            (selectedPackage
+              ? selectedPackage.name + " (" + selectedPackage.priceLabel + " USD)"
+              : "No package selected") +
+            "\n\n--- Project brief ---\n\n" + brief,
+        }),
+        cache: "no-store",
+      });
+      notificationAccepted = response.ok;
+    } catch {
+      notificationAccepted = false;
+    }
+  }
+
+  const delivery = resolveInquiryDeliveryOutcome({
+    storageSaved: inquiryStored,
+    notificationAccepted,
+  });
+
+  if (!delivery.accepted) {
     return NextResponse.json(
-      { error: "Project inquiries are not configured yet. Please try again later." },
+      { error: "We couldn't deliver or save your inquiry right now. Please try again later." },
       { status: 503 },
     );
   }
 
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: sender,
-        to: [recipient],
-        reply_to: email,
-        subject: `New Redevella project inquiry — ${company.replace(/[\r\n]/g, " ")}`,
-        text: `New project inquiry from ${company}\nContact: ${contact || "Not provided"}\nReply to: ${email}\nPackage interest: ${selectedPackage ? selectedPackage.name + " (" + selectedPackage.priceLabel + " USD)" : "No package selected"}\n\n--- Project brief ---\n\n${brief}`,
-      }),
-      cache: "no-store",
-    });
+  // Customer receipts require an explicitly configured sender. Do not fall back
+  // to Resend's shared onboarding sender, which is restricted to account-owner tests.
+  const confirmationSender = process.env.CONTACT_CONFIRMATION_FROM_EMAIL;
+  let confirmationEmailAccepted = false;
 
-    if (!response.ok) {
-      return NextResponse.json(
-        { error: "We couldn't send your inquiry right now. Please try again later." },
-        { status: 502 },
-      );
+  if (apiKey && confirmationSender) {
+    try {
+      const confirmationResponse = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + apiKey,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: confirmationSender,
+          to: [email],
+          subject: "We received your Redevella project inquiry",
+          text:
+            "Hello " + (contact || company) + ",\n\n" +
+            "Thank you for contacting Redevella. We have received your project inquiry and brief.\n\n" +
+            (selectedPackage
+              ? "Package of interest: " + selectedPackage.name + " — " + selectedPackage.priceLabel + " USD.\n\n"
+              : "") +
+            "We will review the details and follow up with a written proposal covering the agreed scope, timing, and final price. This inquiry does not create a booking or request payment. No payment has been taken.\n\n" +
+            "You can reply to this email if you would like to add context.\n\nRedevella\n",
+        }),
+        cache: "no-store",
+      });
+      confirmationEmailAccepted = confirmationResponse.ok;
+    } catch {
+      confirmationEmailAccepted = false;
     }
-  } catch {
-    return NextResponse.json(
-      { error: "Email delivery is temporarily unavailable. Please try again later." },
-      { status: 502 },
-    );
   }
 
-  const confirmationSender = process.env.CONTACT_CONFIRMATION_FROM_EMAIL || sender;
-  let confirmationEmailSent = false;
-
-  try {
-    const confirmationResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: confirmationSender,
-        to: [email],
-        subject: "We received your Redevella project inquiry",
-        text: "Hello " + (contact || company) + ",\n\n" +
-          "Thank you for contacting Redevella. We have received your project inquiry and brief.\n\n" +
-          (selectedPackage ? "Package of interest: " + selectedPackage.name + " — " + selectedPackage.priceLabel + " USD.\n\n" : "") +
-          "We will review the details and follow up with a written proposal covering the agreed scope, timing, and final price. This inquiry does not create a booking or request payment. No payment has been taken.\n\n" +
-          "You can reply to this email if you would like to add context.\n\nRedevella\n",
-      }),
-      cache: "no-store",
-    });
-    confirmationEmailSent = confirmationResponse.ok;
-  } catch {
-    // The inquiry has already reached Redevella; keep the success response and report the receipt-email result.
-  }
-
-  return NextResponse.json({ ok: true, confirmationEmailSent });
+  return NextResponse.json({
+    ok: true,
+    inquiryStored,
+    storageWarning: storageRequested && !inquiryStored,
+    notificationAccepted,
+    confirmationEmailAccepted,
+  });
 }
-

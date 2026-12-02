@@ -1,12 +1,16 @@
 "use client";
 
 import {translate} from "@/components/translations";
-import {createContext,useContext,useEffect,useMemo,useState, type ReactNode} from "react";
+import {createContext,useCallback,useContext,useEffect,useMemo,useState, type ReactNode} from "react";
+import {useRouter} from "next/navigation";
 import {
   DEFAULT_LOCALE,
   LOCALE_NAMES,
   SUPPORTED_LOCALES,
   getTextDirection,
+  getLocalizedPath,
+  isLocalizedPublicPath,
+  stripLocalePrefix,
   type SupportedLocale,
 } from "@/lib/international";
 
@@ -27,27 +31,48 @@ const Context=createContext<{locale:Locale;setLocale:(locale:Locale)=>void;t:(ke
  locale:DEFAULT_LOCALE,setLocale:()=>{},t:(key)=>copy[DEFAULT_LOCALE][key]??translate(DEFAULT_LOCALE,key)
 });
 
-export function LanguageProvider({children}:{children:ReactNode}){
- const [locale,setLocaleState]=useState<Locale>(DEFAULT_LOCALE);
- useEffect(()=>{
-   try {
-     const saved=window.localStorage.getItem("redevella-locale");
-     if(saved && locales.includes(saved as Locale)) setLocaleState(saved as Locale);
-   } catch {
-     // Language selection still works for this visit when storage is unavailable.
-   }
- },[]);
- useEffect(()=>{
-   document.documentElement.lang=locale;
-   document.documentElement.dir=getTextDirection(locale);
-   try {
-     window.localStorage.setItem("redevella-locale",locale);
-   } catch {
-     // Do not break language switching when browser storage is blocked.
-   }
- },[locale]);
- const setLocale=(next:Locale)=>setLocaleState(next);
- const value=useMemo(()=>({locale,setLocale,t:(key:string)=>copy[locale][key]??translate(locale,key)}),[locale]);
- return <Context.Provider value={value}>{children}</Context.Provider>;
+export function LanguageProvider({
+  children,
+  initialLocale = DEFAULT_LOCALE,
+}: {
+  children: ReactNode;
+  initialLocale?: Locale;
+}) {
+  const router = useRouter();
+  const [locale, setLocaleState] = useState<Locale>(initialLocale);
+
+  useEffect(() => {
+    setLocaleState(initialLocale);
+  }, [initialLocale]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = getTextDirection(locale);
+  }, [locale]);
+
+  const setLocale = useCallback((next: Locale) => {
+    if (typeof window === "undefined" || next === locale) return;
+
+    const currentPath = stripLocalePrefix(window.location.pathname);
+    if (!isLocalizedPublicPath(currentPath)) return;
+
+    setLocaleState(next);
+    const localizedPath = getLocalizedPath(next, currentPath);
+    router.push(`${localizedPath}${window.location.search}${window.location.hash}`);
+  }, [locale, router]);
+
+  const value = useMemo(
+    () => ({
+      locale,
+      setLocale,
+      t: (key: string) => copy[locale][key] ?? translate(locale, key),
+    }),
+    [locale, setLocale],
+  );
+
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
-export function useLocale(){return useContext(Context);}
+
+export function useLocale() {
+  return useContext(Context);
+}

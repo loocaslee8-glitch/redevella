@@ -9,7 +9,7 @@ test("unknown or missing receipt locale falls back to English", () => {
 });
 
 test("client receives a localized receipt without disclosing the brief", () => {
-  const locales = ["en", "pt", "es", "ar", "de", "fr", "zh"];
+  const locales = ["en", "pt", "es", "ar", "de", "fr", "zh-Hans"];
   assert.equal(new Set(locales.map(locale => getInquiryReceipt(locale).subject)).size, locales.length);
   for (const locale of locales) {
     const { subject, text } = getInquiryReceipt(locale);
@@ -20,4 +20,5 @@ test("client receives a localized receipt without disclosing the brief", () => {
   }
   assert.match(getInquiryReceipt("en").text, /follow up by email.+intro call/);
   assert.match(getInquiryReceipt("en").text, /no payment is due/);
+  assert.deepEqual(getInquiryReceipt("zh"), getInquiryReceipt("zh-Hans"));
 });

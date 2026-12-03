@@ -23,7 +23,7 @@ export default function PricingContent() {
             <article className={index === 1 ? "pricing-card pricing-card-featured" : "pricing-card"} key={item.id}>
               <div className="pricing-card-top">
                 <span className="pricing-plan">{t(item.name)}</span>
-                {index === 1 && <span className="pricing-popular">{t("POPULAR STARTING POINT")}</span>}
+                {index === 1 && <span className="pricing-popular">{t("MID-TIER PACKAGE")}</span>}
               </div>
               <p className="pricing-summary">{t(item.summary)}</p>
               <p className="pricing-price"><strong>{item.priceLabel}</strong><span>{t("USD · fixed-scope package")}</span></p>

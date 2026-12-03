@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCommercialPackage } from "@/lib/commercial";
+import { getInquiryReceipt } from "@/lib/inquiry-receipt.mjs";
 import { getPublicClient } from "@/lib/proposal-server";
 import {
   isAllowedSameOriginRequest,
@@ -171,15 +172,8 @@ export async function POST(request: NextRequest) {
         body: JSON.stringify({
           from: confirmationSender,
           to: [email],
-          subject: "We received your Redevella project inquiry",
-          text:
-            "Hello " + (contact || company) + ",\n\n" +
-            "Thank you for contacting Redevella. We have received your project inquiry and brief.\n\n" +
-            (selectedPackage
-              ? "Package of interest: " + selectedPackage.name + " — " + selectedPackage.priceLabel + " USD.\n\n"
-              : "") +
-            "We will review the details and follow up with a written proposal covering the agreed scope, timing, and final price. This inquiry does not create a booking or request payment. No payment has been taken.\n\n" +
-            "You can reply to this email if you would like to add context.\n\nRedevella\n",
+          ...(recipient ? { reply_to: recipient } : {}),
+          ...getInquiryReceipt(data.locale),
         }),
         cache: "no-store",
       });

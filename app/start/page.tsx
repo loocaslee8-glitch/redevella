@@ -13,7 +13,7 @@ const features=["Contact forms","Booking system","Online payments","E-commerce",
 function Input({label,value,onChange,placeholder="",type="text"}:{label:string;value:string;onChange:(v:string)=>void;placeholder?:string;type?:string}){const {t}=useLocale();return <label className="form-field"><span>{t(label)}</span><input type={type} value={value} onChange={e=>onChange(e.target.value)} placeholder={t(placeholder)}/></label>}
 function Textarea({label,value,onChange,placeholder=""}:{label:string;value:string;onChange:(v:string)=>void;placeholder?:string}){const {t}=useLocale();return <label className="form-field"><span>{t(label)}</span><textarea rows={4} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder ? t(placeholder) : undefined}/></label>}
 export default function StartProject(){
- const {t}=useLocale();
+ const {locale,t}=useLocale();
  const [step,setStep]=useState(0),[data,setData]=useState<Data>(empty),[done,setDone]=useState(false),[copied,setCopied]=useState(false),[sending,setSending]=useState(false),[sendError,setSendError]=useState(""),[fax,setFax]=useState(""),[inquiryStored,setInquiryStored]=useState(false),[notificationAccepted,setNotificationAccepted]=useState(false),[storageWarning,setStorageWarning]=useState(false),[confirmationEmailAccepted,setConfirmationEmailAccepted]=useState(false);
  useEffect(()=>{const packageId=new URLSearchParams(window.location.search).get("package")||"";if(getCommercialPackage(packageId))setData(old=>({...old,packageId}));},[]);
  const selectedPackage=getCommercialPackage(data.packageId);
@@ -64,7 +64,7 @@ export default function StartProject(){
    const response = await fetch("/api/contact", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ company: data.company, email: data.email, contact: data.contact, brief, website: fax, consent: data.consent, packageId: data.packageId }),
+    body: JSON.stringify({ company: data.company, email: data.email, contact: data.contact, brief, website: fax, consent: data.consent, packageId: data.packageId, locale }),
    });
    const result = await response.json();
    if (!response.ok) throw new Error(result.error || "We could not send your inquiry.");

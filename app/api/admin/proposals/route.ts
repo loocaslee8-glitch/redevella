@@ -10,7 +10,7 @@ export async function POST(request:Request){
  if(latest&&latest.status!=="draft")return NextResponse.json({error:"A sent proposal is immutable. Create a new version."},{status:409});
  const fields={overview:b.overview,scope:b.scope,deliverables:b.deliverables,exclusions:b.exclusions,assumptions:b.assumptions,timeline:b.timeline,milestones:b.milestones,total_cents:b.total_cents,deposit_percent:b.deposit_percent,revisions:b.revisions,acceptance_terms:b.acceptance_terms,updated_at:new Date().toISOString()};
  const draftHash=createHash("sha256").update(randomBytes(32)).digest("hex");
- const result=latest?await db.from("proposals").update(fields).eq("id",latest.id).select("*").single():await db.from("proposals").insert({...fields,project_id:b.project_id,version:1,access_token_hash:draftHash}).select("*").single();
+ const result=latest?await db.from("proposals").update(fields).eq("id",latest.id).eq("status","draft").select("*").single():await db.from("proposals").insert({...fields,project_id:b.project_id,version:1,access_token_hash:draftHash}).select("*").single();
  if(result.error)return NextResponse.json({error:"Could not save proposal."},{status:500});
  return NextResponse.json({proposal:result.data});
 }

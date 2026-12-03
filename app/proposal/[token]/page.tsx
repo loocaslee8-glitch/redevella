@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { getPublicClient } from "@/lib/proposal-server";
 import ClientResponse from "./response";
 import ProposalPayments from "./payments";
+import ProposalPrintButton from "./print";
+import printStyles from "./proposal-print.module.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 export default async function Proposal({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -23,26 +25,26 @@ export default async function Proposal({ params }: { params: Promise<{ token: st
   const milestones = Array.isArray(proposal.milestones) ? proposal.milestones as string[] : [];
 
   return (
-    <div className="page-shell section-shell proposal-public">
+    <div className={`page-shell section-shell proposal-public ${printStyles.proposal}`}>
       <p className="page-kicker">REDEVELLA / PROPOSAL {project.reference} / VERSION {proposal.version}</p>
-      <h1 className="page-title">{proposal.overview}</h1>
+      <h1 className="page-title" dir="auto">{proposal.overview}</h1>
       <p className="page-lede">Prepared for {project.client_name} · {project.company}</p>
       <section>
         <h2>Scope</h2>
-        <ul>{proposal.scope.map((item: string, index: number) => <li key={index}>{item}</li>)}</ul>
+        <ul>{proposal.scope.map((item: string, index: number) => <li key={index} dir="auto">{item}</li>)}</ul>
       </section>
       <section>
         <h2>Deliverables</h2>
-        <ul>{proposal.deliverables.map((item: string, index: number) => <li key={index}>{item}</li>)}</ul>
+        <ul>{proposal.deliverables.map((item: string, index: number) => <li key={index} dir="auto">{item}</li>)}</ul>
       </section>
       <section>
         <h2>Exclusions and assumptions</h2>
-        <ul>{[...proposal.exclusions, ...proposal.assumptions].map((item: string, index: number) => <li key={index}>{item}</li>)}</ul>
+        <ul>{[...proposal.exclusions, ...proposal.assumptions].map((item: string, index: number) => <li key={index} dir="auto">{item}</li>)}</ul>
       </section>
       <section>
         <h2>Estimated timeline</h2>
-        <p>{proposal.timeline}</p>
-        {milestones.length > 0 && <ul>{milestones.map((item, index) => <li key={index}>{item}</li>)}</ul>}
+        <p dir="auto">{proposal.timeline}</p>
+        {milestones.length > 0 && <ul>{milestones.map((item, index) => <li key={index} dir="auto">{item}</li>)}</ul>}
       </section>
       <section>
         <h2>Investment</h2>
@@ -53,12 +55,18 @@ export default async function Proposal({ params }: { params: Promise<{ token: st
       </section>
       <section>
         <h2>Acceptance terms</h2>
-        <p>{proposal.acceptance_terms}</p>
+        <p dir="auto">{proposal.acceptance_terms}</p>
       </section>
-      <a className="button button-outline" href={`/api/proposal/${token}/pdf`}>Download proposal PDF</a>
+      <div className={printStyles.actionArea}>
+        <div className={printStyles.actions}>
+          <a className="button button-outline" href={`/api/proposal/${token}/pdf`}>Download proposal PDF</a>
+          <ProposalPrintButton />
+        </div>
+        <p className="local-note">If the direct download cannot display all the characters in your proposal, use Print or save as PDF. Turn off print headers and footers so the private link is not printed.</p>
       {proposal.status === "sent" && <ClientResponse token={token} />}
       {proposal.status === "accepted" && <><p className="local-note">Proposal accepted. The payment options below are for Stripe test mode only.</p><ProposalPayments token={token} totalCents={proposal.total_cents} depositPercent={proposal.deposit_percent} payments={Array.isArray(payments) ? payments : []} /></>}
-      <p className="local-note">Private read-only proposal link. This page is not editable.</p>
+        <p className="local-note">Private read-only proposal link. Only share it with your project team.</p>
+      </div>
     </div>
   );
 }

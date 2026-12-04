@@ -4,7 +4,7 @@ export async function generateMetadata() {
   return createPageMetadata({
     title: "Selected work and portfolio",
     description:
-      "Explore two fictional website redesigns by Redevella and the choices behind them.",
+      "Explore fictional website redesigns by Redevella and the choices behind them.",
     path: "/work",
   });
 }

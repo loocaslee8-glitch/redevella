@@ -61,3 +61,20 @@
 }
 
 @media (max-width: 650px) { .work-demo-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.work-demo-preview-salon { background: #eee4ef; }
+.work-demo-preview-salon .work-demo-masthead { color: #502951; background: #f8eff9; }
+.work-demo-preview-salon .work-demo-masthead > span { background: #5b305d; }
+.work-demo-appointments { display: grid; gap: 4px; width: 100%; }
+.work-demo-appointments > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 5px 0;
+  border-top: 1px solid #dac7df;
+  font-size: .75rem;
+}
+.work-demo-appointments small { font-size: inherit; }
+.work-demo-appointments bdi { font-weight: 700; }
+@media (min-width: 1040px) { .work-demo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

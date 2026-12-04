@@ -57,7 +57,7 @@ Do not run this migration before the two proposal migrations above. Then apply [
 
 Sign in to Stripe and select a test sandbox/environment in the account picker. Create a [restricted test key](https://docs.stripe.com/keys#manage-your-api-keys) beginning `rk_test_` with only the resource access needed to create and retrieve Checkout Sessions and to read their expanded invoices, PaymentIntents, and charges. Check the sandbox request logs for any additional permission specifically required by Checkout, rather than broadening the key preemptively. A sandbox secret key beginning `sk_test_` is also accepted for troubleshooting in an isolated sandbox. Keep the key private; do not paste it into chat, commit it, or add it to Netlify. Stripe test and live keys access separate data; [Stripe documents the key types and modes](https://docs.stripe.com/keys).
 
-If you do not have a Stripe account, account creation is needed before these test checkout steps. No paid purchase is needed for the code or test setup described here. You do not need to activate live payments or enter live payment details for this milestone.
+A Stripe account is needed for the Dashboard-based hosted setup in this section. For a no-registration CLI test environment, see the local rehearsal below. No paid purchase is needed for the code or test setup described here. You do not need to activate live payments or enter live payment details for this milestone.
 
 ### 3. Create the test webhook destination
 
@@ -123,6 +123,46 @@ Use an inquiry and proposal for an email address you control. Do not use a real 
 7. In Stripe's test environment, confirm the test Checkout Sessions/events are present. In **Supabase → Edge Functions → Logs**, check the `stripe-webhook` function if status does not update. Never expose or send logs containing secrets.
 
 If checkout says the payment service is not configured, check the migration, function deployments, and exact secret names/values. If checkout starts but the page remains pending, check that the Stripe endpoint is in test mode, uses the right HTTPS URL and `whsec_` secret, and listens for all four required snapshot event types. Delayed payments remain pending until the async success or failure event arrives. Stripe retries failed webhook deliveries; use its test Dashboard delivery history to inspect status and retry after fixing the cause.
+
+## Rehearse locally without a Netlify deployment
+
+For a code-only check with no accounts or keys, run `npm test`. To exercise a real **test** checkout and webhook without deploying the site or paying for hosted services:
+
+1. Install Docker (or a compatible container runtime), the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started), and [Stripe CLI](https://docs.stripe.com/cli/install) v1.51 or later. Run `supabase start` from the repository; it applies the checked-in migrations. Point the Next app's ignored `.env.local` at the local API URL and local publishable key from `supabase status`. Set `NEXT_PUBLIC_SITE_URL=http://localhost:3000`.
+2. Use the isolated Stripe sandbox for both the CLI listener and the API key. The [Stripe sandbox guide](https://docs.stripe.com/sandboxes) documents an anonymous local CLI sandbox when you do not have an account. Start forwarding snapshot events to the local Supabase API (use the API port printed by `supabase status` if different):
+
+   ```sh
+   stripe listen --all-snapshot --forward-to http://127.0.0.1:54321/functions/v1/stripe-webhook
+   ```
+
+3. Put the sandbox API key, the signing secret printed by **this** listener, and `REDEVELLA_SITE_URL=http://localhost:3000` in an ignored `supabase/functions/.env.local` file using the same variable names as above. Run `supabase functions serve --env-file supabase/functions/.env.local` in another terminal and `npm run dev` in another. Don't substitute a hosted webhook secret for the local listener secret.
+4. Use this **local-only** fixture in the local Supabase Studio SQL editor if you want to test payment without configuring Resend. It creates a synthetic accepted $400 proposal, skips email deliberately, and shows the private localhost path once. Do not run it against a hosted or client database.
+
+   ```sql
+   with fixture_token as (
+     select encode(extensions.gen_random_bytes(24), 'hex') as token
+   ), project as (
+     insert into public.projects (client_name, client_email, company, inquiry, status)
+     values ('Local QA', 'qa@example.invalid', 'Local QA only', '{}'::jsonb, 'accepted')
+     returning id
+   ), proposal as (
+     insert into public.proposals (
+       project_id, version, access_token_hash, status, overview, total_cents,
+       deposit_percent, approved_at, sent_at, accepted_at
+     )
+     select project.id, 1,
+       encode(extensions.digest(convert_to(token, 'UTF8'), 'sha256'), 'hex'),
+       'accepted', 'Local sandbox payment rehearsal', 40000, 50, now(), now(), now()
+     from project cross join fixture_token
+     returning id
+   )
+   select 'http://localhost:3000/proposal/' || token as local_proposal_url
+   from fixture_token cross join proposal;
+   ```
+
+5. Use the returned URL to pay the $200 test deposit and then the $200 test balance. Check verified state and both document links as in the hosted checklist above. Generic Stripe CLI fixtures can confirm the endpoint receives events, but they cannot prove Redevella's checkout flow because their IDs and proposal metadata do not match a Redevella payment row.
+
+Local setup does not consume Netlify credits or hosted Supabase invocations. It does not verify hosted configuration, client emails, or live payments.
 
 ## What a later live-payment milestone requires
 

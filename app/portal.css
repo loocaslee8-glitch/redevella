@@ -62,3 +62,12 @@ html[dir="rtl"] input[type="tel"] {
 .portal-brand-name { align-self: flex-start; }
 html[dir="rtl"] .form-controls svg.lucide-arrow-left,
 html[dir="rtl"] .form-controls svg.lucide-arrow-right { transform: scaleX(-1); }
+
+.portal-header .mobile-nav[hidden] { display: none; }
+.page-title,
+.form-card-head h2 { overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 760px) {
+  .portal-brand { min-width: 0; }
+  .portal-brand-caption { white-space: normal; overflow-wrap: anywhere; }
+  .portal-header .menu-toggle { flex: none; min-width: 44px; min-height: 44px; }
+}

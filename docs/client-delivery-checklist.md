@@ -28,3 +28,9 @@
       and encrypted_payload is not null;
    ```
    Successful finalization deletes the encrypted bytes immediately; a post-provider database error never revokes the saved link.
+
+## Admin workspace without upgrading
+
+Supabase’s [Free plan](https://supabase.com/docs/guides/platform/billing-faq) allows two active projects. A low-activity project can pause; check [Resume project in Supabase Studio](https://supabase.com/docs/guides/platform/free-project-pausing) before buying an upgrade or creating a replacement. If no Free project is available, the [Supabase CLI local stack](https://supabase.com/docs/guides/local-development) lets you test without changing hosted data or paying for another project. On a supported machine, install the CLI and a compatible container runtime, run `supabase init` and `supabase start` from an isolated checkout, then use local project URLs and keys in `.env.local`. Never paste a password or service-role key into GitHub or Netlify’s public variables.
+
+Use a disposable admin and an ordinary user in the staging or local project. Confirm a signed-out browser reaches the sign-in form, only the admin can load the dashboard/project pages, incorrect passwords do not end an existing admin session, and **Sign out** clears the current browser without ending other devices’ sessions. Confirm an expired session’s write request returns a sign-in error rather than applying an edit. Test a saved draft in two tabs: one save must make the other tab reload before overwriting the draft. Test a new inquiry, PDF and proposal approval with fixtures before sending anything through a real provider.

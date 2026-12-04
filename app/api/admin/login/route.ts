@@ -1,17 +1,43 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import type { CookieOptions } from "@supabase/ssr";
+import { adminJson, createAdminSessionClient, isAdminAuthUnavailable } from "@/lib/admin-auth";
 import { isAdminUser } from "@/lib/proposal-server";
+import { isAllowedSameOriginRequest, isJsonContentType, readBoundedRequestBody } from "@/lib/contact-security.mjs";
 
 export async function POST(request: Request) {
-  const body=await request.json().catch(()=>null);
-  if(!body||typeof body.email!=="string"||typeof body.password!=="string")return NextResponse.json({error:"Invalid credentials."},{status:400});
-  const url=process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if(!url||!key)return NextResponse.json({error:"Admin sign-in is not configured."},{status:503});
-  const jar=await cookies();
-  const client=createServerClient(url,key,{cookies:{getAll:()=>jar.getAll(),setAll:(values:{name:string;value:string;options?:import("@supabase/ssr").CookieOptions}[])=>values.forEach(({name,value,options})=>jar.set(name,value,options))}});
-  const {data,error}=await client.auth.signInWithPassword({email:body.email,password:body.password});
-  if(error||!isAdminUser(data.user)){await client.auth.signOut();return NextResponse.json({error:"Sign-in failed."},{status:401});}
-  return NextResponse.json({ok:true});
-}
+  if (!isAllowedSameOriginRequest({
+    origin: request.headers.get("origin"),
+    requestOrigin: new URL(request.url).origin,
+    secFetchSite: request.headers.get("sec-fetch-site"),
+  })) return adminJson({ error: "Invalid sign-in request." }, 403);
+  if (!isJsonContentType(request.headers.get("content-type"))) return adminJson({ error: "Invalid sign-in request." }, 415);
+  const body = await readBoundedRequestBody(request, 8_000);
+  if (!body.ok) return adminJson({ error: "Invalid sign-in request." }, body.reason === "too-large" ? 413 : 400);
 
+  let input;
+  try { input = JSON.parse(body.text); } catch { return adminJson({ error: "Invalid credentials." }, 400); }
+  const email = typeof input?.email === "string" ? input.email.trim() : "";
+  const password = typeof input?.password === "string" ? input.password : "";
+  if (!email || email.length > 254 || !password || password.length > 1024) {
+    return adminJson({ error: "Invalid credentials." }, 400);
+  }
+
+  // Do not give the browser a session until the trusted admin claim is verified.
+  const pendingCookies = new Map<string, { name: string; value: string; options?: CookieOptions }>();
+  const client = await createAdminSessionClient(false, pendingCookies);
+  if (!client) return adminJson({ error: "Admin sign-in is not configured." }, 503);
+  try {
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (isAdminAuthUnavailable(error)) return adminJson({ error: "Admin sign-in is temporarily unavailable. Try again shortly." }, 503);
+    if (error || !isAdminUser(data.user)) {
+      // Failed passwords must not sign out an existing session. If a non-admin
+      // did authenticate, discard only the new session on this device.
+      if (data.session) await client.auth.signOut({ scope: "local" });
+      return adminJson({ error: "Sign-in failed. Check your credentials and admin access." }, 401);
+    }
+    const response = adminJson({ ok: true });
+    pendingCookies.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+    return response;
+  } catch {
+    return adminJson({ error: "Admin sign-in is temporarily unavailable. Try again shortly." }, 503);
+  }
+}

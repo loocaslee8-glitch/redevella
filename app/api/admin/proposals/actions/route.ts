@@ -1,17 +1,20 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireAdminApi } from "@/lib/admin-auth";
 import { getSiteUrl } from "@/lib/site";
 import { deliverApprovedProposal } from "@/lib/proposal-delivery.mjs";
 
 export const runtime = "nodejs";
 
 export async function PATCH(request:Request) {
- const db=await requireAdmin();
+ const access=await requireAdminApi();
+ if(!access.ok)return access.response;
+ const db=access.client;
  const body=await request.json().catch(()=>null);
  if(!body||typeof body.id!=="string"||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(body.id)||!["approve","send","retry_send"].includes(body.action))return NextResponse.json({error:"Invalid action."},{status:400});
 
- const {data:p,error}=await db.from("proposals").select("*,projects(client_name,client_email,company,reference)").eq("id",body.id).single();
- if(error||!p)return NextResponse.json({error:"Proposal not found."},{status:404});
+ const {data:p,error}=await db.from("proposals").select("*,projects(client_name,client_email,company,reference)").eq("id",body.id).maybeSingle();
+ if(error)return NextResponse.json({error:"Could not load the proposal. Try again shortly."},{status:503});
+ if(!p)return NextResponse.json({error:"Proposal not found."},{status:404});
  if(body.action==="approve"){
   if(p.status!=="draft"||!p.overview?.trim()||!p.scope?.some((item: string)=>item.trim())||!p.deliverables?.some((item: string)=>item.trim())||!p.timeline?.trim()||!p.total_cents||!p.acceptance_terms?.trim())return NextResponse.json({error:"Complete the overview, scope, deliverables, timeline, price, and acceptance terms before approval."},{status:400});
   if(body.updatedAt!==p.updated_at)return NextResponse.json({error:"The proposal changed. Reload it and review the saved version before approval."},{status:409});

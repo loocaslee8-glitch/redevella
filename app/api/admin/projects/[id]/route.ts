@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireAdminApi } from "@/lib/admin-auth";
 
 export async function PATCH(request:Request,{params}:{params:Promise<{id:string}>}) {
- const supabase=await requireAdmin();
+ const access=await requireAdminApi();
+ if(!access.ok)return access.response;
+ const supabase=access.client;
  const {id}=await params;
  const body=await request.json().catch(()=>null);
  if(!body||typeof body.status!=="string"||!["inquiry","draft","awaiting_acceptance","accepted","active","completed","declined","archived"].includes(body.status)||typeof body.internal_notes!=="string"||body.internal_notes.length>10000)return NextResponse.json({error:"Invalid project update."},{status:400});

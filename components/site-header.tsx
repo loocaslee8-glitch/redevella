@@ -24,7 +24,7 @@ export function SiteHeader(){
  return <header className="site-header portal-header">
   <div className="portal-header-main">
    <div className="portal-header-inner">
-    <Link href="/" className="portal-brand" aria-label={t("Redevella home")}><span className="portal-brand-name">redevella<span>.</span></span><span className="portal-brand-caption">{t("INTERNATIONAL WEBSITE STUDIO")}</span></Link>
+    <Link href="/" className="portal-brand" aria-label={t("Redevella home")}><bdi className="portal-brand-name" dir="ltr">redevella<span>.</span></bdi><span className="portal-brand-caption">{t("INTERNATIONAL WEBSITE STUDIO")}</span></Link>
     <div className="portal-header-actions"><nav className="desktop-nav" aria-label={t("Main navigation")}>{links.map(([href,label])=><Link aria-current={currentPath===href?"page":undefined} key={href} href={href}>{label}</Link>)}</nav><Link className="nav-cta" href="/start">{t("Start a project")}<ArrowUpRight size={15} aria-hidden="true"/></Link></div>
     <button className="menu-toggle" type="button" aria-label={open?t("Close menu"):t("Open menu")} aria-expanded={open} aria-controls="mobile-site-navigation" onClick={()=>setOpen(v=>!v)}>{open?<X aria-hidden="true"/>:<Menu aria-hidden="true"/>}</button>
    </div>

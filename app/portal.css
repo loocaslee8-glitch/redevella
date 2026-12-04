@@ -58,3 +58,7 @@ html[dir="rtl"] input[type="tel"] {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+.portal-brand-name { align-self: flex-start; }
+html[dir="rtl"] .form-controls svg.lucide-arrow-left,
+html[dir="rtl"] .form-controls svg.lucide-arrow-right { transform: scaleX(-1); }

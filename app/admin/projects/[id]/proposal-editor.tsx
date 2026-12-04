@@ -7,6 +7,7 @@ type Proposal = {
   id: string;
   status: string;
   updated_at?: string;
+  sent_at?: string | null;
   overview: string;
   scope: string[];
   deliverables: string[];
@@ -69,7 +70,7 @@ export default function ProposalEditor({
     );
   }
 
-  async function action(actionName: "approve" | "send") {
+  async function action(actionName: "approve" | "send" | "retry_send") {
     setBusy(true);
     setMessage("");
     try {
@@ -79,9 +80,15 @@ export default function ProposalEditor({
         body: JSON.stringify({ id: proposal.id, action: actionName, updatedAt: proposal.updated_at }),
       });
       const result = await response.json();
+      if (result.status) {
+        setProposal(current => ({ ...current, status: result.status,
+          sent_at: result.confirmed ? new Date().toISOString() : current.sent_at }));
+      }
       if (!response.ok) throw new Error(result.error || "Action failed.");
-      setProposal({ ...proposal, status: actionName === "approve" ? "approved" : "sent" });
-      setMessage(actionName === "approve" ? "Proposal approved." : "Proposal sent to client.");
+      setMessage(actionName === "approve" ? "Proposal approved." :
+        result.status === "accepted" || result.status === "declined" ?
+          "The client has already responded. No new email is needed." :
+          "Resend accepted the proposal email for delivery.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Action failed.");
     } finally {
@@ -155,6 +162,14 @@ export default function ProposalEditor({
           <button className="button button-outline" type="button" onClick={() => action("approve")} disabled={busy || hasUnsavedEdits}>
             Approve proposal
           </button>
+        )}
+        {proposal.id && proposal.status === "sent" && !proposal.sent_at && (
+          <div>
+            <p className="local-note">Delivery is not confirmed. Check Resend before retrying. A retry reuses the same email and private link; it cannot start a new attempt.</p>
+            <button className="button button-outline" type="button" onClick={() => action("retry_send")} disabled={busy}>
+              Retry same proposal email
+            </button>
+          </div>
         )}
         {proposal.id && proposal.status === "approved" && (
           <button className="button button-outline" type="button" onClick={() => action("send")} disabled={busy}>

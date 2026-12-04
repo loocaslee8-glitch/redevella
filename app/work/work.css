@@ -1,0 +1,80 @@
+.work-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.work-demo {
+  min-width: 0;
+  border: 1px solid #ccdbe6;
+  background: #fff;
+  overflow: hidden;
+}
+
+.work-demo-preview { padding: clamp(12px, 4vw, 32px); }
+.work-demo-preview-bakery { background: #f1e5d8; }
+.work-demo-preview-workshop { background: #dce9e4; }
+.work-demo-window { border: 1px solid #a8a196; background: #fffdf9; }
+.work-demo-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #d1d5d2;
+  color: #34433d;
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+.work-demo-masthead {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 8px;
+  min-height: 155px;
+  padding: 16px;
+  color: #523524;
+  background: #f9efe4;
+}
+
+.work-demo-preview-workshop .work-demo-masthead { color: #194335; background: #e6f1eb; }
+.work-demo-masthead strong { font-size: clamp(1.1rem, 3vw, 1.7rem); line-height: 1.2; }
+.work-demo-masthead span { padding: 6px 8px; background: #573521; color: #fff; font-size: .75rem; }
+.work-demo-preview-workshop .work-demo-masthead span { background: #1c493a; }
+.work-demo-body { padding: clamp(14px, 4vw, 25px); }
+.work-demo-label { font-size: .8rem; font-weight: 700; color: #365c77; }
+.work-demo-body h2 { margin: 8px 0 18px; font-size: 1.3rem; }
+.work-demo-body dl { display: grid; gap: 12px; margin: 0; }
+.work-demo-body dt { margin-bottom: 4px; font-weight: 700; color: #25384b; }
+.work-demo-body dd { margin: 0; color: #42566a; line-height: 1.55; }
+.work-demo-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  color: #175383;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 650px) { .work-demo-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.work-demo-preview-salon { background: #eee4ef; }
+.work-demo-preview-salon .work-demo-masthead { color: #502951; background: #f8eff9; }
+.work-demo-preview-salon .work-demo-masthead > span { background: #5b305d; }
+.work-demo-appointments { display: grid; gap: 4px; width: 100%; }
+.work-demo-appointments > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 5px 0;
+  border-top: 1px solid #dac7df;
+  font-size: .75rem;
+}
+.work-demo-appointments small { font-size: inherit; }
+.work-demo-appointments bdi { font-weight: 700; }
+@media (min-width: 1040px) { .work-demo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

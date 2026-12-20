@@ -1,10 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { CommercialPackage } from "@/lib/commercial";
 
 type Proposal = {
   id: string;
   status: string;
+  updated_at?: string;
+  sent_at?: string | null;
   overview: string;
   scope: string[];
   deliverables: string[];
@@ -21,25 +24,29 @@ type Proposal = {
 export default function ProposalEditor({
   projectId,
   initialProposal,
+  packageInterest,
 }: {
   projectId: string;
   initialProposal: Proposal | null;
+  packageInterest?: CommercialPackage;
 }) {
   const [proposal, setProposal] = useState<Proposal>(initialProposal || {
     id: "",
     status: "draft",
-    overview: "",
-    scope: [],
+    overview: packageInterest?.summary ?? "",
+    scope: packageInterest ? [...packageInterest.scope] : [],
     deliverables: [],
     exclusions: [],
     assumptions: [],
     timeline: "",
     milestones: [],
-    total_cents: 0,
+    total_cents: packageInterest?.amountCents ?? 0,
     deposit_percent: 50,
     revisions: 2,
     acceptance_terms: "",
   });
+  const [savedDraft, setSavedDraft] = useState(() => initialProposal ? JSON.stringify(initialProposal) : "");
+  const hasUnsavedEdits = savedDraft !== JSON.stringify(proposal);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const deposit = useMemo(
@@ -63,19 +70,25 @@ export default function ProposalEditor({
     );
   }
 
-  async function action(actionName: "approve" | "send") {
+  async function action(actionName: "approve" | "send" | "retry_send") {
     setBusy(true);
     setMessage("");
     try {
       const response = await fetch("/api/admin/proposals/actions", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: proposal.id, action: actionName }),
+        body: JSON.stringify({ id: proposal.id, action: actionName, updatedAt: proposal.updated_at }),
       });
       const result = await response.json();
+      if (result.status) {
+        setProposal(current => ({ ...current, status: result.status,
+          sent_at: result.confirmed ? new Date().toISOString() : current.sent_at }));
+      }
       if (!response.ok) throw new Error(result.error || "Action failed.");
-      setProposal({ ...proposal, status: actionName === "approve" ? "approved" : "sent" });
-      setMessage(actionName === "approve" ? "Proposal approved." : "Proposal sent to client.");
+      setMessage(actionName === "approve" ? "Proposal approved." :
+        result.status === "accepted" || result.status === "declined" ?
+          "The client has already responded. No new email is needed." :
+          "Resend accepted the proposal email for delivery.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Action failed.");
     } finally {
@@ -95,6 +108,7 @@ export default function ProposalEditor({
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not save proposal.");
       setProposal(result.proposal);
+      setSavedDraft(JSON.stringify(result.proposal));
       setMessage("Draft saved.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not save proposal.");
@@ -105,7 +119,9 @@ export default function ProposalEditor({
 
   return (
     <section className="form-card proposal-editor">
-      <h2>Proposal draft</h2>
+      <h2>Project proposal</h2>
+      {!proposal.id && packageInterest && <p className="local-note">Started from the {packageInterest.name} package the client selected. Verify the scope and suggested price, then fill in the agreed deliverables, timing and terms before approval.</p>}
+      <fieldset disabled={proposal.status !== "draft"} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
       <label className="form-field">
         <span>Project overview</span>
         <textarea value={proposal.overview} onChange={(event) => setProposal({ ...proposal, overview: event.target.value })} />
@@ -136,14 +152,24 @@ export default function ProposalEditor({
         <span>Acceptance terms</span>
         <textarea value={proposal.acceptance_terms} onChange={(event) => setProposal({ ...proposal, acceptance_terms: event.target.value })} />
       </label>
+      </fieldset>
+      {proposal.status === "draft" && proposal.id && hasUnsavedEdits && <p className="local-note">Save your changes before approving this proposal.</p>}
       <div className="form-controls">
         <button className="button button-dark" type="button" onClick={save} disabled={busy || proposal.status !== "draft"}>
           {busy ? "Saving…" : "Save draft"}
         </button>
         {proposal.id && proposal.status === "draft" && (
-          <button className="button button-outline" type="button" onClick={() => action("approve")} disabled={busy}>
+          <button className="button button-outline" type="button" onClick={() => action("approve")} disabled={busy || hasUnsavedEdits}>
             Approve proposal
           </button>
+        )}
+        {proposal.id && proposal.status === "sent" && !proposal.sent_at && (
+          <div>
+            <p className="local-note">Delivery is not confirmed. Check Resend before retrying. A retry reuses the same email and private link; it cannot start a new attempt.</p>
+            <button className="button button-outline" type="button" onClick={() => action("retry_send")} disabled={busy}>
+              Retry same proposal email
+            </button>
+          </div>
         )}
         {proposal.id && proposal.status === "approved" && (
           <button className="button button-outline" type="button" onClick={() => action("send")} disabled={busy}>

@@ -5,7 +5,7 @@
  */
 export const DEFAULT_LOCALE = "en" as const;
 
-export const SUPPORTED_LOCALES = ["en", "pt", "es", "ar", "de", "fr"] as const;
+export const SUPPORTED_LOCALES = ["en", "pt", "es", "ar", "de", "fr", "zh-Hans"] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
 
@@ -29,6 +29,7 @@ export const LOCALE_NAMES: Record<SupportedLocale, string> = {
   ar: "العربية",
   de: "Deutsch",
   fr: "Français",
+  "zh-Hans": "简体中文",
 };
 
 export const PUBLIC_LOCALE_PATHS = [

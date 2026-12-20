@@ -42,13 +42,17 @@ const {
 
 test("the supported locale registry is complete and internally consistent", () => {
   assert.equal(DEFAULT_LOCALE, "en");
-  assert.deepEqual(SUPPORTED_LOCALES, ["en", "pt", "es", "ar", "de", "fr"]);
+  assert.deepEqual(SUPPORTED_LOCALES, ["en", "pt", "es", "ar", "de", "fr", "zh-Hans"]);
   assert.deepEqual(
     Object.keys(LOCALE_NAMES).sort(),
     [...SUPPORTED_LOCALES].sort(),
   );
   assert.equal(new Set(SUPPORTED_LOCALES).size, SUPPORTED_LOCALES.length);
   assert.equal(isSupportedLocale("fr"), true);
+  assert.equal(isSupportedLocale("zh-Hans"), true);
+  assert.equal(getLocalizedPath("zh-Hans", "/pricing"), "/zh-Hans/pricing");
+  assert.equal(getTextDirection("zh-Hans"), "ltr");
+  assert.equal(isSeoReadyLocale("zh-Hans"), false);
   assert.equal(isSupportedLocale("xx"), false);
 });
 

@@ -1,3 +1,6 @@
+# Required for supabase start; this identifies the local stack only.
+project_id = "redevella"
+
 [functions.create-checkout]
 verify_jwt = false
 

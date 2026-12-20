@@ -4,7 +4,7 @@ export async function generateMetadata() {
   return createPageMetadata({
     title: "Selected work and portfolio",
     description:
-      "Explore Redevella's approach to website development. The portfolio will feature real projects as they are completed.",
+      "Explore fictional website redesigns by Redevella and the choices behind them.",
     path: "/work",
   });
 }
